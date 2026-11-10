@@ -19,7 +19,8 @@ public class AppSettingsTests
         Assert.True(settings.JumpToPasswordPrompt);
         Assert.True(settings.StartOnBootAsLockScreen);
         Assert.True(settings.UseMoonlitPinScreen);
-        Assert.Equal("1080", settings.MoonlitPin);
+        Assert.Null(settings.MoonlitPin);
+        Assert.False(settings.HasConfiguredPin);
         Assert.False(settings.Use24HourFormat);
         Assert.False(settings.ShowSeconds);
         Assert.Equal("Center", settings.ClockAlignment);

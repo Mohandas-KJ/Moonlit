@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     private readonly LockSessionManager _lockSessionManager;
     private readonly DiagnosticsService _diagnosticsService;
     private readonly StatusService _statusService;
+    private readonly ICredentialService _credentialService;
 
     private AppSettings _currentSettings;
     private bool _isPreviewPlaying;
@@ -32,6 +33,7 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         _settingsService = App.SettingsService;
+        _credentialService = App.CredentialService;
         _videoService = new VideoService();
         _startupService = new StartupService();
         _lockSessionManager = App.LockSessionManager;
@@ -121,8 +123,38 @@ public partial class MainWindow : Window
             StartupStatusHintText.Foreground = (Brush)FindResource("SecondaryTextBrush");
         }
 
+        // 5. Security & Unlock PIN Status
+        UpdateSecurityStatus();
+
         // Inform background session manager of loaded settings
         _lockSessionManager.UpdateSettings(_currentSettings);
+    }
+
+    private void UpdateSecurityStatus()
+    {
+        var hasPin = _credentialService.HasConfiguredPin();
+        if (hasPin)
+        {
+            SecurityStatusBadge.Background = (Brush)FindResource("ReadyBgBrush");
+            SecurityStatusBadge.BorderBrush = (Brush)FindResource("ReadyBrush");
+            SecurityStatusBadgeText.Text = "PIN Configured";
+            SecurityStatusBadgeText.Foreground = (Brush)FindResource("ReadyBrush");
+            SecurityDescriptionText.Text = "Your personal unlock PIN is active and required to dismiss Moonlit and access your desktop.";
+            MoonlitPinStatusHintText.Text = "Unlock PIN configured and active";
+            MoonlitPinStatusHintText.Foreground = (Brush)FindResource("ReadyBrush");
+            CompulsoryPinOverlay.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            SecurityStatusBadge.Background = (Brush)FindResource("ErrorBgBrush");
+            SecurityStatusBadge.BorderBrush = (Brush)FindResource("ErrorBrush");
+            SecurityStatusBadgeText.Text = "Not Configured";
+            SecurityStatusBadgeText.Foreground = (Brush)FindResource("ErrorBrush");
+            SecurityDescriptionText.Text = "No unlock PIN is configured. Setting a PIN is required before using Moonlit.";
+            MoonlitPinStatusHintText.Text = "No PIN configured — required to unlock";
+            MoonlitPinStatusHintText.Foreground = (Brush)FindResource("ErrorBrush");
+            CompulsoryPinOverlay.Visibility = Visibility.Visible;
+        }
     }
 
     private void UpdateWinLStatusText()
@@ -498,8 +530,43 @@ public partial class MainWindow : Window
         RefreshStatus();
     }
 
+    private void OnManageCredentialsClicked(object sender, RoutedEventArgs e)
+    {
+        var credentialManagerWindow = new Views.CredentialManagerWindow(_credentialService)
+        {
+            Owner = this
+        };
+
+        credentialManagerWindow.ShowDialog();
+        LoadAndApplySettings();
+        RefreshStatus();
+    }
+
+    private void OnSetupPinNowClicked(object sender, RoutedEventArgs e)
+    {
+        var setPinWindow = new Views.SetPinWindow(_credentialService, isChangeMode: false, isCompulsoryMode: true)
+        {
+            Owner = this
+        };
+
+        var result = setPinWindow.ShowDialog();
+        if (result == true)
+        {
+            ShowTemporaryFeedback("Unlock PIN configured successfully.");
+        }
+
+        LoadAndApplySettings();
+        RefreshStatus();
+    }
+
     private void OnTestLockExperienceClicked(object sender, RoutedEventArgs e)
     {
+        if (!_credentialService.HasConfiguredPin())
+        {
+            CompulsoryPinOverlay.Visibility = Visibility.Visible;
+            return;
+        }
+
         // Save current preferences before testing
         SyncCurrentSettings();
 
@@ -509,6 +576,12 @@ public partial class MainWindow : Window
 
     private void OnLockPcClicked(object sender, RoutedEventArgs e)
     {
+        if (!_credentialService.HasConfiguredPin())
+        {
+            CompulsoryPinOverlay.Visibility = Visibility.Visible;
+            return;
+        }
+
         // Save current preferences before locking
         SyncCurrentSettings();
 

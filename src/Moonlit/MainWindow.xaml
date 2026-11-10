@@ -270,7 +270,48 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 4. LOCK INTEGRATION & SHORTCUTS CARD -->
+                <!-- 4. SECURITY & UNLOCK CREDENTIALS CARD -->
+                <Border Style="{StaticResource CardPanelStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <TextBlock Text="Security &amp; Unlock Credentials" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <Border x:Name="SecurityStatusBadge"
+                                        CornerRadius="12"
+                                        Padding="10,2"
+                                        Background="{StaticResource ReadyBgBrush}"
+                                        BorderBrush="{StaticResource ReadyBrush}"
+                                        BorderThickness="1"
+                                        VerticalAlignment="Center">
+                                    <TextBlock x:Name="SecurityStatusBadgeText"
+                                               Text="PIN Configured"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource ReadyBrush}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock x:Name="SecurityDescriptionText"
+                                       Text="Configure your lock screen unlock PIN and authentication credentials."
+                                       Style="{StaticResource BodyTextStyle}" />
+                        </StackPanel>
+
+                        <Button Grid.Column="1"
+                                x:Name="ManageCredentialsButton"
+                                Content="Manage Credentials"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                VerticalAlignment="Center"
+                                Padding="16,8"
+                                Click="OnManageCredentialsClicked"
+                                ToolTip="Configure or change your Moonlit unlock PIN and authentication settings." />
+                    </Grid>
+                </Border>
+
+                <!-- 5. LOCK INTEGRATION & SHORTCUTS CARD -->
                 <Border Style="{StaticResource CardPanelStyle}">
                     <StackPanel>
                         <TextBlock Text="Lock Screen Integration &amp; Shortcuts" Style="{StaticResource SectionHeadingStyle}" />
@@ -363,8 +404,8 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Enable Moonlit Interactive PIN Sign-In (Mac-Style)" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="Medium" FontSize="13" />
-                                <TextBlock Text="On any keypress or click, the clock slides up, video blurs, and asks for PIN (Default: 1080). After 1 min of inactivity, it gently returns to clock and video playback." Style="{StaticResource BodyTextStyle}" Margin="0,2,0,0" />
-                                <TextBlock Text="Current Testing PIN: 1080" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                <TextBlock Text="On any keypress or click, the clock slides up, video blurs, and prompts for your personal PIN. After 1 min of inactivity, it gently returns to the clock and video playback." Style="{StaticResource BodyTextStyle}" Margin="0,2,0,0" />
+                                <TextBlock x:Name="MoonlitPinStatusHintText" Text="PIN Configured" Foreground="{StaticResource ReadyBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0" />
                             </StackPanel>
                             <CheckBox Grid.Column="1" x:Name="MoonlitPinScreenCheckBox" Style="{StaticResource ModernCheckBoxStyle}" IsChecked="True" Checked="OnPreferenceChanged" Unchecked="OnPreferenceChanged" VerticalAlignment="Center" />
                         </Grid>
@@ -550,6 +591,61 @@
                         ToolTip="Completely terminates Moonlit, closes background services, and removes the tray icon." />
             </Grid>
         </Border>
+
+        <!-- ================= COMPULSORY PIN SETUP OVERLAY ================= -->
+        <Grid x:Name="CompulsoryPinOverlay"
+              Grid.RowSpan="3"
+              Margin="-26"
+              Background="#E60A0D14"
+              Visibility="Collapsed"
+              Panel.ZIndex="1000">
+            <Border Background="#161B26"
+                    BorderBrush="{StaticResource AccentBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="32"
+                    MaxWidth="480"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                <StackPanel HorizontalAlignment="Center">
+                    <!-- Icon -->
+                    <Border Width="64" Height="64"
+                            CornerRadius="32"
+                            Background="#1E2A42"
+                            BorderBrush="{StaticResource AccentBrush}"
+                            BorderThickness="1"
+                            HorizontalAlignment="Center"
+                            Margin="0,0,0,18">
+                        <Path Width="30" Height="30"
+                              Fill="{StaticResource AccentBrush}"
+                              Stretch="Uniform"
+                              Data="F0 M12,1 L3,5 L3,11 C3,16.55 6.84,21.74 12,23 C17.16,21.74 21,16.55 21,11 L21,5 L12,1 Z M12,11.99 L19,11.99 C18.47,16.11 15.72,19.78 12,20.93 L12,12 L5,12 L5,6.3 L12,3.19 L12,11.99 Z" />
+                    </Border>
+
+                    <TextBlock Text="Set Your Unlock PIN"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource PrimaryTextBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,8" />
+
+                    <TextBlock Text="Moonlit protects your personal session with a custom PIN. Setting up an unlock PIN is required before using Moonlit."
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               FontSize="13"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,24" />
+
+                    <Button x:Name="SetupPinNowButton"
+                            Content="Set Unlock PIN Now"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            FontSize="14"
+                            Padding="28,10"
+                            HorizontalAlignment="Center"
+                            Click="OnSetupPinNowClicked" />
+                </StackPanel>
+            </Border>
+        </Grid>
 
     </Grid>
 </Window>

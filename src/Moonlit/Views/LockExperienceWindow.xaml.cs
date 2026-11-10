@@ -93,7 +93,7 @@ public partial class LockExperienceWindow : Window
         _lockOnDismiss = lockOnDismiss;
         _jumpToPasswordPrompt = settings.JumpToPasswordPrompt;
         _useMoonlitPinScreen = settings.UseMoonlitPinScreen;
-        _configuredPin = !string.IsNullOrWhiteSpace(settings.MoonlitPin) ? settings.MoonlitPin : "1080";
+        _configuredPin = settings.MoonlitPin ?? "";
 
         // 1. Reset views and animations
         _currentState = LockViewState.ClockScreen;
@@ -341,6 +341,13 @@ public partial class LockExperienceWindow : Window
         if (_currentState != LockViewState.PinScreen) return;
 
         var enteredPin = PinInputBox.Password;
+
+        if (string.IsNullOrEmpty(_configuredPin))
+        {
+            PinErrorText.Text = "No PIN configured. Set your PIN in Moonlit settings.";
+            TriggerPinFailureFeedback();
+            return;
+        }
 
         if (string.Equals(enteredPin, _configuredPin, StringComparison.Ordinal))
         {

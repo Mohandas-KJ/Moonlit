@@ -27,10 +27,12 @@ public partial class App : Application
     private static CancellationTokenSource? _cts;
 
     private static SettingsService? _settingsService;
+    private static ICredentialService? _credentialService;
     private static LockSessionManager? _lockSessionManager;
     private static TrayIconService? _trayIconService;
 
     public static SettingsService SettingsService => _settingsService ??= new SettingsService();
+    public static ICredentialService CredentialService => _credentialService ??= new CredentialService(SettingsService);
     public static LockSessionManager LockSessionManager => _lockSessionManager ??= new LockSessionManager(SettingsService);
     public static TrayIconService? TrayIconService => _trayIconService;
 

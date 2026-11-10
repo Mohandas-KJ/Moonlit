@@ -1,0 +1,170 @@
+<Window x:Class="Moonlit.Views.SetPinWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Moonlit Security — Set PIN"
+        Width="460"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource MainBackgroundBrush}"
+        Foreground="{StaticResource PrimaryTextBrush}"
+        ShowInTaskbar="False">
+
+    <Border Padding="26" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+        <StackPanel>
+            <!-- Header with Shield Icon -->
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0"
+                        Width="44" Height="44"
+                        CornerRadius="22"
+                        Background="#1E2A42"
+                        BorderBrush="{StaticResource AccentBrush}"
+                        BorderThickness="1"
+                        Margin="0,0,14,0">
+                    <Path Width="20" Height="20"
+                          Fill="{StaticResource AccentBrush}"
+                          Stretch="Uniform"
+                          Data="F0 M12,1 L3,5 L3,11 C3,16.55 6.84,21.74 12,23 C17.16,21.74 21,16.55 21,11 L21,5 L12,1 Z M12,11.99 L19,11.99 C18.47,16.11 15.72,19.78 12,20.93 L12,12 L5,12 L5,6.3 L12,3.19 L12,11.99 Z" />
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock x:Name="WindowTitleText"
+                               Text="Set Unlock PIN"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource PrimaryTextBrush}" />
+                    <TextBlock x:Name="WindowSubtitleText"
+                               Text="Set a secure PIN to unlock Moonlit and return to your desktop."
+                               FontSize="12"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               TextWrapping="Wrap"
+                               Margin="0,2,0,0" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Verification Section (Change PIN Mode Only) -->
+            <StackPanel x:Name="CurrentPinPanel" Margin="0,0,0,16" Visibility="Collapsed">
+                <TextBlock Text="Current Security Verification" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource PrimaryTextBrush}" Margin="0,0,0,6" />
+                <TextBlock Text="Confirm your identity by entering your current PIN or using Windows Hello." FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,8" />
+
+                <!-- Windows Hello Verification Option -->
+                <Border Background="#141924" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Windows Security / Windows Hello" FontWeight="Medium" FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" />
+                            <TextBlock x:Name="WindowsHelloStatusText" Text="Fast verification via Windows PIN or biometrics" FontSize="11" Foreground="{StaticResource MutedTextBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="VerifyWindowsHelloButton"
+                                Content="Verify Identity"
+                                Style="{StaticResource AccentOutlineButtonStyle}"
+                                Padding="12,5"
+                                FontSize="12"
+                                Click="OnVerifyWindowsHelloClicked" />
+                    </Grid>
+                </Border>
+
+                <Grid x:Name="CurrentPinInputRow" Margin="0,0,0,4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Or enter Current PIN:" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12" Margin="0,0,0,4" />
+                    <Border Grid.Row="1" Background="#0D1117" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6">
+                        <PasswordBox x:Name="CurrentPinBox"
+                                     Background="Transparent"
+                                     Foreground="{StaticResource PrimaryTextBrush}"
+                                     BorderThickness="0"
+                                     FontSize="16"
+                                     PasswordChar="●"
+                                     PasswordChanged="OnPinInputChanged" />
+                    </Border>
+                </Grid>
+                <Separator Background="{StaticResource CardBorderBrush}" Margin="0,12,0,4" />
+            </StackPanel>
+
+            <!-- Enter New PIN -->
+            <TextBlock x:Name="NewPinLabel" Text="New PIN (minimum 4 digits):" FontWeight="Medium" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,4" />
+            <Border Background="#0D1117" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,12">
+                <PasswordBox x:Name="NewPinBox"
+                             Background="Transparent"
+                             Foreground="{StaticResource PrimaryTextBrush}"
+                             BorderThickness="0"
+                             FontSize="16"
+                             PasswordChar="●"
+                             PasswordChanged="OnPinInputChanged" />
+            </Border>
+
+            <!-- Re-enter New PIN -->
+            <TextBlock Text="Re-enter PIN to confirm:" FontWeight="Medium" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,4" />
+            <Border Background="#0D1117" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,14">
+                <PasswordBox x:Name="ConfirmPinBox"
+                             Background="Transparent"
+                             Foreground="{StaticResource PrimaryTextBrush}"
+                             BorderThickness="0"
+                             FontSize="16"
+                             PasswordChar="●"
+                             PasswordChanged="OnPinInputChanged"
+                             KeyDown="OnConfirmPinKeyDown" />
+            </Border>
+
+            <!-- Error Feedback Banner -->
+            <Border x:Name="ErrorBanner"
+                    Background="{StaticResource ErrorBgBrush}"
+                    BorderBrush="{StaticResource ErrorBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="10,8"
+                    Margin="0,0,0,14"
+                    Visibility="Collapsed">
+                <TextBlock x:Name="ErrorMessageText"
+                           Text="PINs do not match."
+                           Foreground="{StaticResource ErrorBrush}"
+                           FontSize="12"
+                           FontWeight="Medium"
+                           TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Action Buttons Row -->
+            <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="CompulsoryNoticeText"
+                           Grid.Column="0"
+                           Text="Required before using Moonlit"
+                           Foreground="{StaticResource WarningBrush}"
+                           FontSize="11"
+                           VerticalAlignment="Center"
+                           Visibility="Collapsed" />
+
+                <Button Grid.Column="1"
+                        x:Name="CancelButton"
+                        Content="Cancel"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Margin="0,0,10,0"
+                        Padding="18,8"
+                        Click="OnCancelClicked" />
+
+                <Button Grid.Column="2"
+                        x:Name="SavePinButton"
+                        Content="Save PIN"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Padding="22,8"
+                        Click="OnSavePinClicked" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

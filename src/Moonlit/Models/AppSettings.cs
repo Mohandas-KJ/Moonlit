@@ -89,10 +89,17 @@ public sealed class AppSettings
     public bool UseMoonlitPinScreen { get; set; } = true;
 
     /// <summary>
-    /// The PIN used to unlock Moonlit and return to the desktop (Defaults to 1080 for testing).
+    /// The user's configured PIN used to unlock Moonlit and return to the desktop.
+    /// If null or empty, the user has not yet configured an unlock PIN.
     /// </summary>
     [JsonPropertyName("moonlitPin")]
-    public string MoonlitPin { get; set; } = "1080";
+    public string? MoonlitPin { get; set; } = null;
+
+    /// <summary>
+    /// Indicates whether the user has configured an unlock PIN.
+    /// </summary>
+    [JsonIgnore]
+    public bool HasConfiguredPin => !string.IsNullOrWhiteSpace(MoonlitPin);
 
     /// <summary>
     /// Timestamp of when settings were last saved.

@@ -79,6 +79,33 @@ public static class WindowsIntegration
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
 
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct CREDUI_INFO
+    {
+        public int cbSize;
+        public IntPtr hwndParent;
+        public string pszMessageText;
+        public string pszCaptionText;
+        public IntPtr hbmBanner;
+    }
+
+    private const uint CREDUIWIN_GENERIC = 0x0001;
+
+    [DllImport("credui.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern int CredUIPromptForWindowsCredentials(
+        ref CREDUI_INFO pUiInfo,
+        int authError,
+        ref uint authPackage,
+        IntPtr inAuthBuffer,
+        uint inAuthBufferSize,
+        out IntPtr outAuthBuffer,
+        out uint outAuthBufferSize,
+        ref bool pfSave,
+        uint flags);
+
+    [DllImport("ole32.dll")]
+    private static extern void CoTaskMemFree(IntPtr pv);
+
     /// <summary>
     /// Calls the official Windows user32.dll LockWorkStation API to lock the workstation,
     /// triggering the genuine Windows authentication and sign-in screen (PIN, Windows Hello, Password).
@@ -524,6 +551,52 @@ if (Test-Path $pwdLessPath) {
                 UseShellExecute = true
             });
             return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Invokes the native Windows Credential / Windows Hello verification prompt.
+    /// Returns true if the user successfully authenticated (Windows Hello PIN, biometric, or password).
+    /// </summary>
+    public static bool PromptWindowsHelloVerification(IntPtr parentHwnd, string message = "Confirm your identity to modify Moonlit credentials.", string title = "Moonlit Security Verification")
+    {
+        try
+        {
+            var info = new CREDUI_INFO
+            {
+                cbSize = Marshal.SizeOf<CREDUI_INFO>(),
+                hwndParent = parentHwnd,
+                pszMessageText = message,
+                pszCaptionText = title,
+                hbmBanner = IntPtr.Zero
+            };
+
+            uint authPackage = 0;
+            IntPtr outAuthBuffer = IntPtr.Zero;
+            uint outAuthBufferSize = 0;
+            bool pfSave = false;
+
+            int result = CredUIPromptForWindowsCredentials(
+                ref info,
+                0,
+                ref authPackage,
+                IntPtr.Zero,
+                0,
+                out outAuthBuffer,
+                out outAuthBufferSize,
+                ref pfSave,
+                CREDUIWIN_GENERIC);
+
+            if (outAuthBuffer != IntPtr.Zero)
+            {
+                CoTaskMemFree(outAuthBuffer);
+            }
+
+            return result == 0;
         }
         catch
         {
