@@ -19,8 +19,6 @@ public class AppSettingsTests
         Assert.True(settings.JumpToPasswordPrompt);
         Assert.True(settings.StartOnBootAsLockScreen);
         Assert.True(settings.UseMoonlitPinScreen);
-        Assert.Null(settings.MoonlitPin);
-        Assert.False(settings.HasConfiguredPin);
         Assert.False(settings.Use24HourFormat);
         Assert.False(settings.ShowSeconds);
         Assert.Equal("Center", settings.ClockAlignment);
@@ -41,7 +39,6 @@ public class AppSettingsTests
             JumpToPasswordPrompt = true,
             StartOnBootAsLockScreen = true,
             UseMoonlitPinScreen = true,
-            MoonlitPin = "1080",
             Use24HourFormat = true,
             ShowSeconds = true,
             ClockAlignment = "BottomLeft",
@@ -61,7 +58,6 @@ public class AppSettingsTests
         Assert.Equal(original.JumpToPasswordPrompt, clone.JumpToPasswordPrompt);
         Assert.Equal(original.StartOnBootAsLockScreen, clone.StartOnBootAsLockScreen);
         Assert.Equal(original.UseMoonlitPinScreen, clone.UseMoonlitPinScreen);
-        Assert.Equal(original.MoonlitPin, clone.MoonlitPin);
         Assert.Equal(original.Use24HourFormat, clone.Use24HourFormat);
         Assert.Equal(original.ShowSeconds, clone.ShowSeconds);
         Assert.Equal(original.ClockAlignment, clone.ClockAlignment);
@@ -83,7 +79,6 @@ public class AppSettingsTests
             JumpToPasswordPrompt = true,
             StartOnBootAsLockScreen = true,
             UseMoonlitPinScreen = true,
-            MoonlitPin = "1080",
             Use24HourFormat = true,
             ShowSeconds = false,
             ClockAlignment = "TopLeft",
@@ -91,6 +86,8 @@ public class AppSettingsTests
         };
 
         var json = JsonSerializer.Serialize(original);
+        Assert.DoesNotContain("\"moonlitPin\"", json, StringComparison.OrdinalIgnoreCase);
+
         var deserialized = JsonSerializer.Deserialize<AppSettings>(json);
 
         Assert.NotNull(deserialized);

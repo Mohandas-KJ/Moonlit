@@ -89,19 +89,6 @@ public sealed class AppSettings
     public bool UseMoonlitPinScreen { get; set; } = true;
 
     /// <summary>
-    /// The user's configured PIN used to unlock Moonlit and return to the desktop.
-    /// If null or empty, the user has not yet configured an unlock PIN.
-    /// </summary>
-    [JsonPropertyName("moonlitPin")]
-    public string? MoonlitPin { get; set; } = null;
-
-    /// <summary>
-    /// Indicates whether the user has configured an unlock PIN.
-    /// </summary>
-    [JsonIgnore]
-    public bool HasConfiguredPin => !string.IsNullOrWhiteSpace(MoonlitPin);
-
-    /// <summary>
     /// Timestamp of when settings were last saved.
     /// </summary>
     [JsonPropertyName("lastSaved")]
@@ -121,7 +108,6 @@ public sealed class AppSettings
         InterceptWinL = InterceptWinL,
         JumpToPasswordPrompt = JumpToPasswordPrompt,
         UseMoonlitPinScreen = UseMoonlitPinScreen,
-        MoonlitPin = MoonlitPin,
         Use24HourFormat = Use24HourFormat,
         ShowSeconds = ShowSeconds,
         ClockAlignment = ClockAlignment,

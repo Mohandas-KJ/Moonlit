@@ -15,7 +15,7 @@ namespace Moonlit.Views;
 /// <summary>
 /// Full-screen cinematic window presenting user-selected video background and dynamic clock overlay.
 /// In Kiosk Overlay Mode: on keypress or click, smoothly translates the clock upwards, blurs the video,
-/// and presents an interactive Moonlit PIN prompt (default "1080"). If idle for 1 minute, reverts to clock/video.
+/// and presents an interactive Moonlit PIN prompt verified via Windows Credential Manager. If idle for 1 minute, reverts to clock/video.
 /// </summary>
 public partial class LockExperienceWindow : Window
 {
@@ -26,11 +26,11 @@ public partial class LockExperienceWindow : Window
         Unlocking
     }
 
+    private readonly ICredentialService _credentialService;
     private bool _isDismissing;
     private bool _lockOnDismiss;
     private bool _jumpToPasswordPrompt = true;
     private bool _useMoonlitPinScreen = true;
-    private string _configuredPin = "1080";
     private bool _isAuthorizedClose;
 
     private LockViewState _currentState = LockViewState.ClockScreen;
@@ -43,7 +43,13 @@ public partial class LockExperienceWindow : Window
     };
 
     public LockExperienceWindow()
+        : this(App.CredentialService)
     {
+    }
+
+    public LockExperienceWindow(ICredentialService credentialService)
+    {
+        _credentialService = credentialService ?? throw new ArgumentNullException(nameof(credentialService));
         InitializeComponent();
         StartupDiagnosticsTracker.RecordWindowCreated();
 
@@ -93,7 +99,6 @@ public partial class LockExperienceWindow : Window
         _lockOnDismiss = lockOnDismiss;
         _jumpToPasswordPrompt = settings.JumpToPasswordPrompt;
         _useMoonlitPinScreen = settings.UseMoonlitPinScreen;
-        _configuredPin = settings.MoonlitPin ?? "";
 
         // 1. Reset views and animations
         _currentState = LockViewState.ClockScreen;
@@ -342,14 +347,14 @@ public partial class LockExperienceWindow : Window
 
         var enteredPin = PinInputBox.Password;
 
-        if (string.IsNullOrEmpty(_configuredPin))
+        if (!_credentialService.HasConfiguredPin())
         {
             PinErrorText.Text = "No PIN configured. Set your PIN in Moonlit settings.";
             TriggerPinFailureFeedback();
             return;
         }
 
-        if (string.Equals(enteredPin, _configuredPin, StringComparison.Ordinal))
+        if (_credentialService.VerifyPin(enteredPin))
         {
             // PIN Match! Proceed to desktop
             UnlockSuccess();
@@ -357,6 +362,7 @@ public partial class LockExperienceWindow : Window
         else
         {
             // PIN Failed! Show error and shake animation
+            PinErrorText.Text = "Incorrect PIN. Please try again.";
             TriggerPinFailureFeedback();
         }
     }
