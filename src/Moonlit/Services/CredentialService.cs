@@ -1,5 +1,4 @@
 using System;
-using Moonlit.Integration;
 
 namespace Moonlit.Services;
 
@@ -67,15 +66,5 @@ public sealed class CredentialService : ICredentialService
     {
         var settings = _settingsService.LoadSettings();
         return settings.MoonlitPin;
-    }
-
-    /// <inheritdoc />
-    public bool PromptWindowsHelloVerification(IntPtr parentHwnd)
-    {
-        return WindowsIntegration.PromptWindowsHelloVerification(
-            parentHwnd,
-            message: "Verify your identity to manage Moonlit lock screen credentials.",
-            title: "Moonlit Credential Security"
-        );
     }
 }

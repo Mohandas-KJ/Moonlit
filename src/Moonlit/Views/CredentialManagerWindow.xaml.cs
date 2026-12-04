@@ -8,7 +8,7 @@ namespace Moonlit.Views;
 
 /// <summary>
 /// Credential management dialog allowing users to view configured authentication methods,
-/// launch initial PIN creation, or change an existing PIN with Windows Hello verification.
+/// launch initial PIN creation, or change an existing PIN.
 /// </summary>
 public partial class CredentialManagerWindow : Window
 {

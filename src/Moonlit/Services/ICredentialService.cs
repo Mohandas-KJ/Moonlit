@@ -37,9 +37,4 @@ public interface ICredentialService
     /// Gets the current PIN, or null if not set.
     /// </summary>
     string? GetCurrentPin();
-
-    /// <summary>
-    /// Invokes native Windows Hello / Windows Security verification for identity confirmation.
-    /// </summary>
-    bool PromptWindowsHelloVerification(IntPtr parentHwnd);
 }

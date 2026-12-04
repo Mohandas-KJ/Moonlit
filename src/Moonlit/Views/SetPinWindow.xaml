@@ -50,35 +50,14 @@
             <!-- Verification Section (Change PIN Mode Only) -->
             <StackPanel x:Name="CurrentPinPanel" Margin="0,0,0,16" Visibility="Collapsed">
                 <TextBlock Text="Current Security Verification" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource PrimaryTextBrush}" Margin="0,0,0,6" />
-                <TextBlock Text="Confirm your identity by entering your current PIN or using Windows Hello." FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,8" />
-
-                <!-- Windows Hello Verification Option -->
-                <Border Background="#141924" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock Text="Windows Security / Windows Hello" FontWeight="Medium" FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" />
-                            <TextBlock x:Name="WindowsHelloStatusText" Text="Fast verification via Windows PIN or biometrics" FontSize="11" Foreground="{StaticResource MutedTextBrush}" />
-                        </StackPanel>
-                        <Button Grid.Column="1"
-                                x:Name="VerifyWindowsHelloButton"
-                                Content="Verify Identity"
-                                Style="{StaticResource AccentOutlineButtonStyle}"
-                                Padding="12,5"
-                                FontSize="12"
-                                Click="OnVerifyWindowsHelloClicked" />
-                    </Grid>
-                </Border>
+                <TextBlock Text="Confirm your identity by entering your current PIN." FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,8" />
 
                 <Grid x:Name="CurrentPinInputRow" Margin="0,0,0,4">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Text="Or enter Current PIN:" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12" Margin="0,0,0,4" />
+                    <TextBlock Text="Current PIN:" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12" Margin="0,0,0,4" />
                     <Border Grid.Row="1" Background="#0D1117" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6">
                         <PasswordBox x:Name="CurrentPinBox"
                                      Background="Transparent"

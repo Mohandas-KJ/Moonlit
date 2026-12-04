@@ -1,22 +1,19 @@
 using System;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Interop;
-using System.Windows.Media;
 using Moonlit.Services;
 
 namespace Moonlit.Views;
 
 /// <summary>
 /// Modal dialog for setting or changing the Moonlit unlock PIN.
-/// Supports both initial compulsory setup and change PIN workflows with Windows Hello verification.
+/// Supports both initial compulsory setup and change PIN workflows.
 /// </summary>
 public partial class SetPinWindow : Window
 {
     private readonly ICredentialService _credentialService;
     private readonly bool _isChangeMode;
     private readonly bool _isCompulsoryMode;
-    private bool _isWindowsHelloVerified;
 
     public SetPinWindow(ICredentialService credentialService, bool isChangeMode = false, bool isCompulsoryMode = false)
     {
@@ -34,7 +31,7 @@ public partial class SetPinWindow : Window
         if (_isChangeMode)
         {
             WindowTitleText.Text = "Change Unlock PIN";
-            WindowSubtitleText.Text = "Verify your current credentials and choose a new PIN.";
+            WindowSubtitleText.Text = "Verify your current PIN and choose a new PIN.";
             CurrentPinPanel.Visibility = Visibility.Visible;
             SavePinButton.Content = "Update PIN";
             NewPinLabel.Text = "New PIN (minimum 4 digits):";
@@ -71,30 +68,6 @@ public partial class SetPinWindow : Window
         };
     }
 
-    private void OnVerifyWindowsHelloClicked(object sender, RoutedEventArgs e)
-    {
-        ClearError();
-
-        var hwnd = new WindowInteropHelper(this).Handle;
-        var success = _credentialService.PromptWindowsHelloVerification(hwnd);
-
-        if (success)
-        {
-            _isWindowsHelloVerified = true;
-            WindowsHelloStatusText.Text = "✓ Identity verified via Windows Security";
-            WindowsHelloStatusText.Foreground = (Brush)FindResource("ReadyBrush");
-            VerifyWindowsHelloButton.IsEnabled = false;
-            VerifyWindowsHelloButton.Content = "Verified";
-            CurrentPinBox.IsEnabled = false;
-            NewPinBox.Focus();
-        }
-        else
-        {
-            WindowsHelloStatusText.Text = "Verification cancelled. You can enter your current PIN below.";
-            WindowsHelloStatusText.Foreground = (Brush)FindResource("WarningBrush");
-        }
-    }
-
     private void OnPinInputChanged(object sender, RoutedEventArgs e)
     {
         ClearError();
@@ -112,13 +85,13 @@ public partial class SetPinWindow : Window
     {
         ClearError();
 
-        // 1. In change mode, verify identity via Windows Hello or Current PIN
-        if (_isChangeMode && !_isWindowsHelloVerified)
+        // 1. In change mode, verify current PIN
+        if (_isChangeMode)
         {
             var currentEntered = CurrentPinBox.Password;
             if (string.IsNullOrEmpty(currentEntered))
             {
-                ShowError("Please enter your current PIN or verify with Windows Security.");
+                ShowError("Please enter your current PIN.");
                 CurrentPinBox.Focus();
                 return;
             }
