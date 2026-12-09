@@ -95,12 +95,11 @@ public partial class MainWindow : Window
         DimmingSlider.Value = _currentSettings.DimmingOpacity * 100.0;
         DimmingValueText.Text = $"{Math.Round(DimmingSlider.Value)}%";
 
-        // 3. Lock Integration Preferences
-        MoonlitPinScreenCheckBox.IsChecked = _currentSettings.UseMoonlitPinScreen;
-        InterceptWinLCheckBox.IsChecked = _currentSettings.InterceptWinL;
-        JumpToPasswordPromptCheckBox.IsChecked = _currentSettings.JumpToPasswordPrompt;
-        StartOnBootCheckBox.IsChecked = _currentSettings.StartOnBootAsLockScreen;
-        LockExperienceCheckBox.IsChecked = _currentSettings.LockExperienceEnabled;
+        // 3. Lock Integration & Engine Preferences
+        var isActuallyEnabled = _startupService.IsStartupEnabled();
+        var isEngineEnabled = _currentSettings.LockExperienceEnabled && _currentSettings.UseMoonlitPinScreen;
+        MoonlitEngineCheckBox.IsChecked = isEngineEnabled;
+
         LoopCheckBox.IsChecked = _currentSettings.LoopPlayback;
         MuteAudioCheckBox.IsChecked = _currentSettings.IsMuted;
         PreviewPlayer.IsMuted = _currentSettings.IsMuted;
@@ -108,8 +107,6 @@ public partial class MainWindow : Window
         UpdateWinLStatusText();
 
         // 4. Startup Registration Check
-        var isActuallyEnabled = _startupService.IsStartupEnabled();
-        StartupCheckBox.IsChecked = isActuallyEnabled;
         _currentSettings.LaunchAtSignIn = isActuallyEnabled;
 
         if (isActuallyEnabled)
@@ -493,16 +490,40 @@ public partial class MainWindow : Window
         ClockPreviewOverlay.DimmingOpacity = fraction;
     }
 
+    private void ApplyEnginePreferences(bool isEnabled)
+    {
+        _currentSettings.UseMoonlitPinScreen = isEnabled;
+        _currentSettings.InterceptWinL = isEnabled;
+        _currentSettings.JumpToPasswordPrompt = isEnabled;
+        _currentSettings.StartOnBootAsLockScreen = isEnabled;
+        _currentSettings.LockExperienceEnabled = isEnabled;
+    }
+
+    private void OnMoonlitEngineToggled(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+
+        var isEnabled = MoonlitEngineCheckBox.IsChecked ?? true;
+        ApplyEnginePreferences(isEnabled);
+
+        var result = _startupService.SetStartupEnabled(isEnabled);
+        _currentSettings.LaunchAtSignIn = result.IsEnabled;
+        StartupStatusHintText.Text = result.Message;
+        StartupStatusHintText.Foreground = result.Success
+            ? (Brush)FindResource("ReadyBrush")
+            : (Brush)FindResource("ErrorBrush");
+
+        _settingsService.LogMessage($"Moonlit Engine toggled ({isEnabled}). Startup task: {result.Message}");
+        _lockSessionManager.UpdateSettings(_currentSettings);
+        RefreshStatus();
+    }
+
     private void OnPreferenceChanged(object sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
-        _currentSettings.LockExperienceEnabled = LockExperienceCheckBox.IsChecked ?? true;
+
         _currentSettings.LoopPlayback = LoopCheckBox.IsChecked ?? true;
         _currentSettings.IsMuted = MuteAudioCheckBox.IsChecked ?? false;
-        _currentSettings.InterceptWinL = InterceptWinLCheckBox.IsChecked ?? true;
-        _currentSettings.JumpToPasswordPrompt = JumpToPasswordPromptCheckBox.IsChecked ?? true;
-        _currentSettings.StartOnBootAsLockScreen = StartOnBootCheckBox.IsChecked ?? true;
-        _currentSettings.UseMoonlitPinScreen = MoonlitPinScreenCheckBox.IsChecked ?? true;
 
         if (PreviewPlayer != null)
         {
@@ -510,23 +531,6 @@ public partial class MainWindow : Window
         }
 
         _lockSessionManager.UpdateSettings(_currentSettings);
-        RefreshStatus();
-    }
-
-    private void OnStartupCheckboxToggled(object sender, RoutedEventArgs e)
-    {
-        if (_isInitializing) return;
-
-        var shouldEnable = StartupCheckBox.IsChecked ?? false;
-        var result = _startupService.SetStartupEnabled(shouldEnable);
-
-        _currentSettings.LaunchAtSignIn = result.IsEnabled;
-        StartupStatusHintText.Text = result.Message;
-        StartupStatusHintText.Foreground = result.Success
-            ? (Brush)FindResource("ReadyBrush")
-            : (Brush)FindResource("ErrorBrush");
-
-        _settingsService.LogMessage($"Startup setting toggled: {result.Message}");
         RefreshStatus();
     }
 
@@ -616,12 +620,11 @@ public partial class MainWindow : Window
         _currentSettings.VideoPath = SelectedFilePathText.Text != "No video selected" ? SelectedFilePathText.Text : null;
         _currentSettings.LoopPlayback = LoopCheckBox.IsChecked ?? true;
         _currentSettings.IsMuted = MuteAudioCheckBox.IsChecked ?? false;
-        _currentSettings.LockExperienceEnabled = LockExperienceCheckBox.IsChecked ?? true;
-        _currentSettings.InterceptWinL = InterceptWinLCheckBox.IsChecked ?? true;
-        _currentSettings.JumpToPasswordPrompt = JumpToPasswordPromptCheckBox.IsChecked ?? true;
-        _currentSettings.StartOnBootAsLockScreen = StartOnBootCheckBox.IsChecked ?? true;
-        _currentSettings.UseMoonlitPinScreen = MoonlitPinScreenCheckBox.IsChecked ?? true;
-        _currentSettings.LaunchAtSignIn = StartupCheckBox.IsChecked ?? false;
+
+        var isEngineEnabled = MoonlitEngineCheckBox.IsChecked ?? true;
+        ApplyEnginePreferences(isEngineEnabled);
+        _currentSettings.LaunchAtSignIn = isEngineEnabled && _startupService.IsStartupEnabled();
+
         _currentSettings.Use24HourFormat = Format24HourCheckBox.IsChecked ?? false;
         _currentSettings.ShowSeconds = ShowSecondsCheckBox.IsChecked ?? false;
         _currentSettings.DimmingOpacity = DimmingSlider.Value / 100.0;

@@ -396,100 +396,25 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Preference 0: Moonlit Interactive PIN Sign-In (Mac-Style) -->
+                        <!-- Preference 0: Master Enable Moonlit Engine Toggle -->
                         <Grid Margin="0,4,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Enable Moonlit Interactive PIN Sign-In (Mac-Style)" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="Medium" FontSize="13" />
-                                <TextBlock Text="On any keypress or click, the clock slides up, video blurs, and prompts for your personal PIN. After 1 min of inactivity, it gently returns to the clock and video playback." Style="{StaticResource BodyTextStyle}" Margin="0,2,0,0" />
-                                <TextBlock x:Name="MoonlitPinStatusHintText" Text="PIN Configured" Foreground="{StaticResource ReadyBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0" />
-                            </StackPanel>
-                            <CheckBox Grid.Column="1" x:Name="MoonlitPinScreenCheckBox" Style="{StaticResource ModernCheckBoxStyle}" IsChecked="True" Checked="OnPreferenceChanged" Unchecked="OnPreferenceChanged" VerticalAlignment="Center" />
-                        </Grid>
-
-                        <Separator Background="{StaticResource CardBorderBrush}" Margin="0,4,10,10" />
-
-                        <!-- Preference 1: Intercept Win + L / Hotkeys -->
-                        <Grid Margin="0,4,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Enable Global Lock Hotkey Hooks (Win + L, Ctrl + Alt + L, Win + Alt + L)" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="Medium" FontSize="13" />
-                                <TextBlock Text="Listens for global lock combinations to trigger Moonlit's full-screen cinematic interface." Style="{StaticResource BodyTextStyle}" Margin="0,2,0,0" />
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                <TextBlock Text="Enable Moonlit Engine" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="Medium" FontSize="13" />
+                                <TextBlock Text="Enables the full-screen cinematic lock experience, interactive PIN sign-in (with 1-min idle return), global lock hotkeys (Win + L, Ctrl + Alt + L, Win + Alt + L), Windows clock bypass, cinematic startup on boot, and Windows Task Scheduler auto-launch." Style="{StaticResource BodyTextStyle}" Margin="0,2,0,0" />
+                                <TextBlock x:Name="MoonlitPinStatusHintText" Text="PIN Configured" Foreground="{StaticResource ReadyBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,4,0,0" />
                                 <TextBlock x:Name="WinLStatusText" Text="Hook active." Foreground="{StaticResource ReadyBrush}" FontSize="11" Margin="0,2,0,0" />
-                            </StackPanel>
-                            <CheckBox Grid.Column="1" x:Name="InterceptWinLCheckBox" Style="{StaticResource ModernCheckBoxStyle}" IsChecked="True" Checked="OnPreferenceChanged" Unchecked="OnPreferenceChanged" VerticalAlignment="Center" />
-                        </Grid>
-
-                        <Separator Background="{StaticResource CardBorderBrush}" Margin="0,4,10,10" />
-
-                        <!-- Preference 2: Jump directly to Password Prompt -->
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Skip Windows Clock Screen (Jump to Password / PIN)" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="Medium" FontSize="13" />
-                                <TextBlock Text="Dismissing Moonlit immediately raises the Windows lock curtain to reveal your PIN / Password entry box." Style="{StaticResource BodyTextStyle}" Margin="0,2,0,0" />
-                            </StackPanel>
-                            <CheckBox Grid.Column="1" x:Name="JumpToPasswordPromptCheckBox" Style="{StaticResource ModernCheckBoxStyle}" IsChecked="True" Checked="OnPreferenceChanged" Unchecked="OnPreferenceChanged" VerticalAlignment="Center" />
-                        </Grid>
-
-                        <Separator Background="{StaticResource CardBorderBrush}" Margin="0,4,10,10" />
-
-                        <!-- Preference 3: Start on Boot as Lock Screen -->
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Play on Lock Screen at Boot (Cinematic Startup)" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="Medium" FontSize="13" />
-                                <TextBlock Text="Plays Moonlit full-screen when Windows starts up. Touching any key or mouse seamlessly transitions to your genuine Windows PIN / Password prompt." Style="{StaticResource BodyTextStyle}" Margin="0,2,0,0" />
-                            </StackPanel>
-                            <CheckBox Grid.Column="1" x:Name="StartOnBootCheckBox" Style="{StaticResource ModernCheckBoxStyle}" IsChecked="True" Checked="OnPreferenceChanged" Unchecked="OnPreferenceChanged" VerticalAlignment="Center" />
-                        </Grid>
-
-                        <Separator Background="{StaticResource CardBorderBrush}" Margin="0,4,10,10" />
-
-                        <!-- Preference 4: Launch at Windows Sign-in -->
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Launch at Windows Sign-in / Boot" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="Medium" FontSize="13" />
-                                <TextBlock Text="Registers Moonlit via Windows Task Scheduler (At Log On, zero delay) for instant startup." Style="{StaticResource BodyTextStyle}" Margin="0,2,0,0" />
                                 <TextBlock x:Name="StartupStatusHintText" Text="" Foreground="{StaticResource AccentBrush}" FontSize="11" Margin="0,2,0,0" />
                             </StackPanel>
-                            <CheckBox Grid.Column="1" x:Name="StartupCheckBox" Style="{StaticResource ModernCheckBoxStyle}" IsChecked="False" Checked="OnStartupCheckboxToggled" Unchecked="OnStartupCheckboxToggled" VerticalAlignment="Center" />
+                            <CheckBox Grid.Column="1" x:Name="MoonlitEngineCheckBox" Style="{StaticResource ModernCheckBoxStyle}" IsChecked="True" Checked="OnMoonlitEngineToggled" Unchecked="OnMoonlitEngineToggled" VerticalAlignment="Center" />
                         </Grid>
 
                         <Separator Background="{StaticResource CardBorderBrush}" Margin="0,4,10,10" />
 
-                        <!-- Preference 5: Enable Lock Experience -->
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Enable Cinematic Lock Experience" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="Medium" FontSize="13" />
-                                <TextBlock Text="Master switch for displaying Moonlit full-screen video background and custom clock." Style="{StaticResource BodyTextStyle}" Margin="0,2,0,0" />
-                            </StackPanel>
-                            <CheckBox Grid.Column="1" x:Name="LockExperienceCheckBox" Style="{StaticResource ModernCheckBoxStyle}" IsChecked="True" Checked="OnPreferenceChanged" Unchecked="OnPreferenceChanged" VerticalAlignment="Center" />
-                        </Grid>
-
-                        <Separator Background="{StaticResource CardBorderBrush}" Margin="0,4,10,10" />
-
-                        <!-- Preference 6: Loop Video Continuously -->
+                        <!-- Preference 1: Loop Video Continuously -->
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -504,7 +429,7 @@
 
                         <Separator Background="{StaticResource CardBorderBrush}" Margin="0,4,10,10" />
 
-                        <!-- Preference 7: Mute Audio -->
+                        <!-- Preference 2: Mute Audio -->
                         <Grid Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
