@@ -20,6 +20,7 @@ public partial class CentralWeightOverlay : UserControl
     public CentralWeightOverlay()
     {
         InitializeComponent();
+        UpdateTimeDisplay();
 
         _clockTimer = new DispatcherTimer(DispatcherPriority.Render)
         {
@@ -146,9 +147,17 @@ public partial class CentralWeightOverlay : UserControl
 
     public void UpdateTimeDisplay()
     {
-        var now = DateTime.Now;
-        ClockDateText.Text = now.ToString("dddd, MMMM d");
-        ClockHourText.Text = _use24HourFormat ? now.ToString("HH") : now.ToString("h");
-        ClockMinuteText.Text = now.ToString("mm");
+        var (dateText, hourText, minuteText) = FormatDisplayValues(DateTime.Now, _use24HourFormat);
+        ClockDateText.Text = dateText;
+        ClockHourText.Text = hourText;
+        ClockMinuteText.Text = minuteText;
+    }
+
+    public static (string DateText, string HourText, string MinuteText) FormatDisplayValues(DateTime timestamp, bool use24HourFormat)
+    {
+        var dateText = timestamp.ToString("dddd, MMMM d");
+        var hourText = use24HourFormat ? timestamp.ToString("HH") : timestamp.ToString("%h");
+        var minuteText = timestamp.ToString("mm");
+        return (dateText, hourText, minuteText);
     }
 }

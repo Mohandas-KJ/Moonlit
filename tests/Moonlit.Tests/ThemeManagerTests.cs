@@ -137,4 +137,23 @@ public class ThemeManagerTests
 
         Assert.Equal(expectedEffectiveIsLight, context.EffectiveIsLight);
     }
+
+    [Theory]
+    [InlineData(2026, 9, 25, 8, 39, false, "8", "39")]
+    [InlineData(2026, 12, 10, 19, 59, false, "7", "59")]
+    [InlineData(2026, 12, 10, 0, 5, false, "12", "05")]
+    [InlineData(2026, 12, 10, 19, 59, true, "19", "59")]
+    [InlineData(2026, 12, 10, 8, 5, true, "08", "05")]
+    public void CentralWeightOverlay_FormatDisplayValues_Formats12And24HourWithoutError(
+        int year, int month, int day, int hour, int minute, bool use24Hour,
+        string expectedHour, string expectedMinute)
+    {
+        var timestamp = new DateTime(year, month, day, hour, minute, 0);
+
+        var (dateText, hourText, minuteText) = CentralWeightOverlay.FormatDisplayValues(timestamp, use24Hour);
+
+        Assert.Equal(timestamp.ToString("dddd, MMMM d"), dateText);
+        Assert.Equal(expectedHour, hourText);
+        Assert.Equal(expectedMinute, minuteText);
+    }
 }
