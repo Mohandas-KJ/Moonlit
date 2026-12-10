@@ -320,7 +320,8 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Margin" Value="0,0,6,0" />
+        <Setter Property="Margin" Value="2" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
@@ -328,19 +329,20 @@
                             Background="Transparent"
                             BorderBrush="Transparent"
                             BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="18,8">
+                            CornerRadius="7"
+                            Padding="18,7"
+                            SnapsToDevicePixels="True">
                         <ContentPresenter ContentSource="Header"
                                           HorizontalAlignment="Center"
                                           VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="TabBorder" Property="Background" Value="#1E232E" />
+                            <Setter TargetName="TabBorder" Property="Background" Value="#212735" />
                             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="TabBorder" Property="Background" Value="#20293D" />
+                            <Setter TargetName="TabBorder" Property="Background" Value="#25314B" />
                             <Setter TargetName="TabBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
                             <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
                         </Trigger>
@@ -362,11 +364,20 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <Border Grid.Row="0" Margin="0,0,0,14">
-                            <TabPanel x:Name="HeaderPanel"
-                                      IsItemsHost="True"
-                                      Background="Transparent"
-                                      KeyboardNavigation.TabIndex="1" />
+                        <Border Grid.Row="0"
+                                HorizontalAlignment="Left"
+                                Background="#171A22"
+                                BorderBrush="{StaticResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="4"
+                                Margin="0,0,0,14"
+                                SnapsToDevicePixels="True">
+                            <StackPanel x:Name="HeaderPanel"
+                                        Orientation="Horizontal"
+                                        IsItemsHost="True"
+                                        Background="Transparent"
+                                        KeyboardNavigation.TabIndex="1" />
                         </Border>
                         <ContentPresenter Grid.Row="1"
                                           x:Name="PART_SelectedContentHost"

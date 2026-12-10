@@ -506,62 +506,70 @@
                                     </Border>
                                 </Grid>
 
-                                <!-- Autoplaying Repeated Video + Hosted Theme Preview -->
-                                <Border Background="#0A0C10"
-                                        BorderBrush="{StaticResource CardBorderBrush}"
+                                <!-- Autoplaying Repeated Video + Hosted Theme Preview (Neat 16:9 Frame) -->
+                                <Border Background="#0B0E14"
+                                        BorderBrush="#262C3A"
                                         BorderThickness="1"
                                         CornerRadius="10"
-                                        Height="280"
-                                        ClipToBounds="True"
+                                        Padding="14"
                                         Margin="0,0,0,14">
-                                    <Grid x:Name="CustomizePreviewStage">
-                                        <!-- Instant Atmospheric Canvas Fallback -->
-                                        <Border x:Name="CustomizeAtmosphereBackdrop">
-                                            <Border.Background>
-                                                <RadialGradientBrush Center="0.5,0.4" GradientOrigin="0.5,0.4" RadiusX="0.8" RadiusY="0.8">
-                                                    <GradientStop Color="#181F2C" Offset="0.0" />
-                                                    <GradientStop Color="#0F131C" Offset="0.5" />
-                                                    <GradientStop Color="#06080B" Offset="1.0" />
-                                                </RadialGradientBrush>
-                                            </Border.Background>
-                                        </Border>
+                                    <Border Width="448"
+                                            Height="252"
+                                            HorizontalAlignment="Center"
+                                            Background="#07090D"
+                                            BorderBrush="#384154"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            ClipToBounds="True">
+                                        <Grid x:Name="CustomizePreviewStage">
+                                            <!-- Instant Atmospheric Canvas Fallback -->
+                                            <Border x:Name="CustomizeAtmosphereBackdrop">
+                                                <Border.Background>
+                                                    <RadialGradientBrush Center="0.5,0.4" GradientOrigin="0.5,0.4" RadiusX="0.8" RadiusY="0.8">
+                                                        <GradientStop Color="#181F2C" Offset="0.0" />
+                                                        <GradientStop Color="#0F131C" Offset="0.5" />
+                                                        <GradientStop Color="#06080B" Offset="1.0" />
+                                                    </RadialGradientBrush>
+                                                </Border.Background>
+                                            </Border>
 
-                                        <!-- Continuous Auto-Loop Video Layer -->
-                                        <MediaElement x:Name="CustomizePreviewPlayer"
-                                                      LoadedBehavior="Manual"
-                                                      UnloadedBehavior="Stop"
-                                                      ScrubbingEnabled="True"
-                                                      Stretch="UniformToFill"
-                                                      IsMuted="True"
-                                                      MediaOpened="OnCustomizePreviewMediaOpened"
-                                                      MediaEnded="OnCustomizePreviewMediaEnded"
-                                                      MediaFailed="OnCustomizePreviewMediaFailed" />
+                                            <!-- Continuous Auto-Loop Video Layer -->
+                                            <MediaElement x:Name="CustomizePreviewPlayer"
+                                                          LoadedBehavior="Manual"
+                                                          UnloadedBehavior="Stop"
+                                                          ScrubbingEnabled="True"
+                                                          Stretch="UniformToFill"
+                                                          IsMuted="True"
+                                                          MediaOpened="OnCustomizePreviewMediaOpened"
+                                                          MediaEnded="OnCustomizePreviewMediaEnded"
+                                                          MediaFailed="OnCustomizePreviewMediaFailed" />
 
-                                        <!-- Proportional 16:9 Theme View Host -->
-                                        <Viewbox Stretch="Uniform" IsHitTestVisible="False">
-                                            <Grid Width="1280" Height="720">
-                                                <ContentControl x:Name="CustomizeThemeHost"
-                                                                HorizontalAlignment="Stretch"
-                                                                VerticalAlignment="Stretch" />
-                                            </Grid>
-                                        </Viewbox>
+                                            <!-- Exact 16:9 Proportional Theme View Host -->
+                                            <Viewbox Stretch="UniformToFill" IsHitTestVisible="False">
+                                                <Grid Width="1280" Height="720">
+                                                    <ContentControl x:Name="CustomizeThemeHost"
+                                                                    HorizontalAlignment="Stretch"
+                                                                    VerticalAlignment="Stretch" />
+                                                </Grid>
+                                            </Viewbox>
 
-                                        <!-- Subtle hint if no video selected yet -->
-                                        <Border x:Name="CustomizeNoVideoBadge"
-                                                Background="#AA0D1117"
-                                                BorderBrush="{StaticResource CardBorderBrush}"
-                                                BorderThickness="1"
-                                                CornerRadius="6"
-                                                Padding="10,4"
-                                                Margin="10"
-                                                HorizontalAlignment="Right"
-                                                VerticalAlignment="Bottom"
-                                                Visibility="Collapsed">
-                                            <TextBlock Text="No video selected — choose a video in General"
-                                                       Foreground="{StaticResource SecondaryTextBrush}"
-                                                       FontSize="11" />
-                                        </Border>
-                                    </Grid>
+                                            <!-- Subtle hint if no video selected yet -->
+                                            <Border x:Name="CustomizeNoVideoBadge"
+                                                    Background="#AA0D1117"
+                                                    BorderBrush="{StaticResource CardBorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="10,4"
+                                                    Margin="10"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Bottom"
+                                                    Visibility="Collapsed">
+                                                <TextBlock Text="No video selected — choose a video in General"
+                                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                                           FontSize="11" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
                                 </Border>
 
                                 <!-- Theme Appearance Dropdown (Optimized for Selected Theme: Adaptive / Dark / Light) -->
