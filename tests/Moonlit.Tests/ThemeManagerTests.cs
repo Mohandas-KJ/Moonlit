@@ -34,14 +34,45 @@ public class ThemeManagerTests
         public IClockThemeView CreateView() => throw new NotSupportedException("View creation requires STA UI thread.");
     }
 
+    private sealed class UnimplementedTestThemeModule : IClockThemeModule
+    {
+        public ThemeMetadata Metadata { get; } = new(
+            Id: "future-theme",
+            Name: "Future Theme",
+            Author: "Tester",
+            Version: "0.1.0",
+            Description: "Unimplemented theme.",
+            IsImplemented: false,
+            StatusBadge: "Coming Soon",
+            SupportsClockAlignment: false,
+            Supports24HourFormat: true,
+            SupportsSeconds: false,
+            SupportsDimming: true,
+            SupportedAppearances:
+            [
+                new(ThemeAppearanceMode.Adaptive, "Adaptive", "Auto contrast")
+            ]
+        );
+
+        public IClockThemeView CreateView() => throw new NotSupportedException();
+    }
+
     [Fact]
-    public void BuiltInThemes_IncludeDefaultAndCentralWeight()
+    public void BuiltInThemes_IncludeDefaultAndCentralWeight_WithExpectedAlignmentRules()
     {
         var manager = new ThemeManager();
         var themes = manager.GetAllThemes();
 
-        Assert.Contains(themes, t => t.Metadata.Id == DefaultThemeModule.ThemeId && t.Metadata.Name == "Default" && t.Metadata.IsImplemented);
-        Assert.Contains(themes, t => t.Metadata.Id == CentralWeightThemeModule.ThemeId && t.Metadata.Name == "Central Weight" && !t.Metadata.IsImplemented);
+        var defaultTheme = Assert.Single(themes, t => t.Metadata.Id == DefaultThemeModule.ThemeId);
+        var centralWeightTheme = Assert.Single(themes, t => t.Metadata.Id == CentralWeightThemeModule.ThemeId);
+
+        Assert.Equal("Default", defaultTheme.Metadata.Name);
+        Assert.True(defaultTheme.Metadata.IsImplemented);
+        Assert.True(defaultTheme.Metadata.SupportsClockAlignment);
+
+        Assert.Equal("Central Weight", centralWeightTheme.Metadata.Name);
+        Assert.True(centralWeightTheme.Metadata.IsImplemented);
+        Assert.False(centralWeightTheme.Metadata.SupportsClockAlignment);
     }
 
     [Fact]
@@ -59,14 +90,18 @@ public class ThemeManagerTests
     }
 
     [Fact]
-    public void ResolveRenderableTheme_FallsBackToImplementedTheme_WhenSelectedThemeIsNotImplemented()
+    public void ResolveRenderableTheme_ResolvesImplementedThemes_AndFallsBackWhenUnimplemented()
     {
         var manager = new ThemeManager();
+        manager.RegisterTheme(new UnimplementedTestThemeModule());
 
-        var renderable = manager.ResolveRenderableTheme(CentralWeightThemeModule.ThemeId);
+        var centralWeight = manager.ResolveRenderableTheme(CentralWeightThemeModule.ThemeId);
+        var fallback = manager.ResolveRenderableTheme("future-theme");
 
-        Assert.Equal(DefaultThemeModule.ThemeId, renderable.Metadata.Id);
-        Assert.True(renderable.Metadata.IsImplemented);
+        Assert.Equal(CentralWeightThemeModule.ThemeId, centralWeight.Metadata.Id);
+        Assert.True(centralWeight.Metadata.IsImplemented);
+        Assert.Equal(DefaultThemeModule.ThemeId, fallback.Metadata.Id);
+        Assert.True(fallback.Metadata.IsImplemented);
     }
 
     [Fact]

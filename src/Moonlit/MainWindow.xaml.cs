@@ -785,6 +785,12 @@ public partial class MainWindow : Window
         _customizeThemeView = themeModule.CreateView();
         CustomizeThemeHost.Content = _customizeThemeView.VisualElement;
         CustomizeActiveThemeBadgeText.Text = $"Theme: {themeModule.Metadata.Name}";
+
+        // Theme-controlled capability: hide clock position option when theme locks clock placement
+        ClockAlignmentPanel.Visibility = themeModule.Metadata.SupportsClockAlignment
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
         ApplyCustomizeThemeContext();
     }
 
