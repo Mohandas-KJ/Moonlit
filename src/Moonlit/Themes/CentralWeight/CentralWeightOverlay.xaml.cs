@@ -122,8 +122,8 @@ public partial class CentralWeightOverlay : UserControl
 
     public void AnimateClockOffset(double targetY, TimeSpan duration, EasingFunctionBase? easing = null)
     {
-        // Central Weight sits near the top edge, so clamp upward travel gently so it never clips off-screen
-        double clampedTargetY = targetY < 0 ? -12 : 0;
+        // Central Weight sits at 13% from the top edge, so gently nudge up without clipping off-screen
+        double clampedTargetY = targetY < 0 ? -28 : 0;
         var anim = new DoubleAnimation
         {
             To = clampedTargetY,

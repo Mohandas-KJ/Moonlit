@@ -27,71 +27,78 @@
             </Border.Background>
         </Border>
 
-        <!-- Fixed Top-Center Clock & Date Stack (Date on top, Heavy Rounded Time below) -->
-        <Grid x:Name="ClockContainer"
-              Margin="0,78,0,0"
-              HorizontalAlignment="Center"
-              VerticalAlignment="Top">
-            <Grid.RenderTransform>
-                <TranslateTransform x:Name="ClockTextTranslateTransform" X="0" Y="0" />
-            </Grid.RenderTransform>
+        <!-- Fixed Top-Center Clock & Date Stack (Proportional ~13% top offset like macOS / Windows 11) -->
+        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="13*" />
+                <RowDefinition Height="87*" />
+            </Grid.RowDefinitions>
 
-            <StackPanel HorizontalAlignment="Center">
-                <!-- Date Line (Top, Medium/SemiBold, Clean Sans) -->
-                <TextBlock x:Name="ClockDateText"
-                           Text="Monday, September 25"
-                           FontSize="24"
-                           FontWeight="SemiBold"
-                           Foreground="#F5FFFFFF"
-                           FontFamily="SF Pro Text, Segoe UI Variable Text, Segoe UI, sans-serif"
-                           HorizontalAlignment="Center"
-                           TextAlignment="Center"
-                           Margin="0,0,0,-6">
-                    <TextBlock.Effect>
-                        <DropShadowEffect BlurRadius="16" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.45" />
-                    </TextBlock.Effect>
-                </TextBlock>
+            <Grid x:Name="ClockContainer"
+                  Grid.Row="1"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Top">
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="ClockTextTranslateTransform" X="0" Y="0" />
+                </Grid.RenderTransform>
 
-                <!-- Heavy Rounded Time Numerals (No AM/PM, Centered Colon) -->
-                <StackPanel Orientation="Horizontal"
-                            HorizontalAlignment="Center"
-                            Opacity="0.96">
-                    <TextBlock x:Name="ClockHourText"
-                               Text="8"
-                               FontSize="102"
-                               FontWeight="Bold"
-                               Foreground="#FFFFFF"
-                               FontFamily="SF Pro Rounded, Arial Rounded MT Bold, Segoe UI Variable Display, sans-serif">
+                <StackPanel HorizontalAlignment="Center">
+                    <!-- Date Line (Top, Medium/SemiBold, Clean Sans) -->
+                    <TextBlock x:Name="ClockDateText"
+                               Text="Monday, September 25"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               Foreground="#F5FFFFFF"
+                               FontFamily="SF Pro Text, Segoe UI Variable Text, Segoe UI, sans-serif"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"
+                               Margin="0,0,0,-4">
                         <TextBlock.Effect>
-                            <DropShadowEffect BlurRadius="24" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.42" />
+                            <DropShadowEffect BlurRadius="16" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.45" />
                         </TextBlock.Effect>
                     </TextBlock>
 
-                    <TextBlock x:Name="ClockColonText"
-                               Text=":"
-                               FontSize="96"
-                               FontWeight="Bold"
-                               Foreground="#FFFFFF"
-                               FontFamily="SF Pro Rounded, Arial Rounded MT Bold, Segoe UI Variable Display, sans-serif"
-                               VerticalAlignment="Center"
-                               Margin="1,0,1,12">
-                        <TextBlock.Effect>
-                            <DropShadowEffect BlurRadius="24" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.42" />
-                        </TextBlock.Effect>
-                    </TextBlock>
+                    <!-- Heavy Rounded Time Numerals (No AM/PM, Centered Colon) -->
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                Opacity="0.96">
+                        <TextBlock x:Name="ClockHourText"
+                                   Text="8"
+                                   FontSize="102"
+                                   FontWeight="Bold"
+                                   Foreground="#FFFFFF"
+                                   FontFamily="SF Pro Rounded, Arial Rounded MT Bold, Segoe UI Variable Display, sans-serif">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="24" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.42" />
+                            </TextBlock.Effect>
+                        </TextBlock>
 
-                    <TextBlock x:Name="ClockMinuteText"
-                               Text="39"
-                               FontSize="102"
-                               FontWeight="Bold"
-                               Foreground="#FFFFFF"
-                               FontFamily="SF Pro Rounded, Arial Rounded MT Bold, Segoe UI Variable Display, sans-serif">
-                        <TextBlock.Effect>
-                            <DropShadowEffect BlurRadius="24" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.42" />
-                        </TextBlock.Effect>
-                    </TextBlock>
+                        <TextBlock x:Name="ClockColonText"
+                                   Text=":"
+                                   FontSize="96"
+                                   FontWeight="Bold"
+                                   Foreground="#FFFFFF"
+                                   FontFamily="SF Pro Rounded, Arial Rounded MT Bold, Segoe UI Variable Display, sans-serif"
+                                   VerticalAlignment="Center"
+                                   Margin="1,0,1,12">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="24" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.42" />
+                            </TextBlock.Effect>
+                        </TextBlock>
+
+                        <TextBlock x:Name="ClockMinuteText"
+                                   Text="39"
+                                   FontSize="102"
+                                   FontWeight="Bold"
+                                   Foreground="#FFFFFF"
+                                   FontFamily="SF Pro Rounded, Arial Rounded MT Bold, Segoe UI Variable Display, sans-serif">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="24" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.42" />
+                            </TextBlock.Effect>
+                        </TextBlock>
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
+            </Grid>
         </Grid>
 
         <!-- Bottom Dismiss / Sign-In Hint -->
