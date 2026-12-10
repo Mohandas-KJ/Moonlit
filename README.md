@@ -1,4 +1,6 @@
-# Moonlit
+<p>
+  <img src="src/Moonlit/Assets/banner.png">
+</p>
 
 > **Your screen. Your atmosphere.**  
 > A custom cinematic lock-screen experience for Windows built with C# and .NET 10 LTS.

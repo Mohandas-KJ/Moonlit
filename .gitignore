@@ -29,6 +29,7 @@ coverage/
 .cache/
 .tmp/
 tmp/
+temp/
 
 # Dependency directories
 node_modules/
