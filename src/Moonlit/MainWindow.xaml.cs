@@ -351,6 +351,7 @@ public partial class MainWindow : Window
 
             try
             {
+                PreviewPlayer.IsLooping = _currentSettings.LoopPlayback;
                 PreviewPlayer.Source = new Uri(filePath, UriKind.Absolute);
                 PreviewPlayer.IsMuted = _currentSettings.IsMuted;
                 PreviewPlaceholder.Visibility = Visibility.Collapsed;
@@ -429,7 +430,7 @@ public partial class MainWindow : Window
         PreviewToggleButton.Content = "Play Preview";
     }
 
-    private void OnMediaEnded(object sender, RoutedEventArgs e)
+    private void OnMediaEnded(object? sender, EventArgs e)
     {
         if (LoopCheckBox.IsChecked == true)
         {
@@ -442,13 +443,13 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnMediaFailed(object sender, ExceptionRoutedEventArgs e)
+    private void OnMediaFailed(object? sender, string errorMessage)
     {
-        _settingsService.LogMessage($"Media preview failed: {e.ErrorException?.Message}");
+        _settingsService.LogMessage($"Media preview failed: {errorMessage}");
         StopPlayback();
         PreviewPlaceholder.Visibility = Visibility.Visible;
         MessageBox.Show(
-            $"Unable to preview media:\n{e.ErrorException?.Message}",
+            $"Unable to preview media:\n{errorMessage}",
             "Playback Error",
             MessageBoxButton.OK,
             MessageBoxImage.Warning
@@ -549,6 +550,7 @@ public partial class MainWindow : Window
         if (PreviewPlayer != null)
         {
             PreviewPlayer.IsMuted = _currentSettings.IsMuted;
+            PreviewPlayer.IsLooping = _currentSettings.LoopPlayback;
         }
 
         _lockSessionManager.UpdateSettings(_currentSettings);
@@ -1092,7 +1094,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnCustomizePreviewMediaOpened(object sender, RoutedEventArgs e)
+    private void OnCustomizePreviewMediaOpened(object? sender, EventArgs e)
     {
         CustomizePreviewPlayer.IsMuted = true;
         if (ThemeRenderContext.ParseAppearanceMode(_currentSettings.ThemeAppearanceMode) == ThemeAppearanceMode.Adaptive)
@@ -1101,7 +1103,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnCustomizePreviewMediaEnded(object sender, RoutedEventArgs e)
+    private void OnCustomizePreviewMediaEnded(object? sender, EventArgs e)
     {
         // Repeated continuous playback with no pause while Customize tab is active
         if (CustomizeTab.IsSelected)
@@ -1111,9 +1113,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnCustomizePreviewMediaFailed(object sender, ExceptionRoutedEventArgs e)
+    private void OnCustomizePreviewMediaFailed(object? sender, string errorMessage)
     {
-        _settingsService.LogMessage($"Customize preview media failed: {e.ErrorException?.Message}");
+        _settingsService.LogMessage($"Customize preview media failed: {errorMessage}");
         CustomizePreviewPlayer.Visibility = Visibility.Collapsed;
         CustomizeNoVideoBadge.Visibility = Visibility.Visible;
     }

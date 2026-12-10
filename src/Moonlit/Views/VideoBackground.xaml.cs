@@ -71,6 +71,7 @@ public partial class VideoBackground : UserControl
         try
         {
             Player.Opacity = 0;
+            Player.IsLooping = LoopPlayback;
             Player.Source = new Uri(videoPath, UriKind.Absolute);
             ApplyMuteState();
             FallbackOverlay.Visibility = Visibility.Collapsed;
@@ -106,6 +107,7 @@ public partial class VideoBackground : UserControl
         try
         {
             Player.Opacity = 0;
+            Player.IsLooping = LoopPlayback;
             Player.Source = new Uri(videoPath, UriKind.Absolute);
             ApplyMuteState();
             FallbackOverlay.Visibility = Visibility.Collapsed;
@@ -124,7 +126,7 @@ public partial class VideoBackground : UserControl
         }
     }
 
-    private void OnMediaOpened(object sender, RoutedEventArgs e)
+    private void OnMediaOpened(object? sender, EventArgs e)
     {
         ApplyMuteState();
         StartupDiagnosticsTracker.RecordFirstVideoFrameDisplayed();
@@ -164,7 +166,7 @@ public partial class VideoBackground : UserControl
         Player.Close();
     }
 
-    private void OnMediaEnded(object sender, RoutedEventArgs e)
+    private void OnMediaEnded(object? sender, EventArgs e)
     {
         if (LoopPlayback)
         {
@@ -174,11 +176,11 @@ public partial class VideoBackground : UserControl
         }
     }
 
-    private void OnMediaFailed(object sender, ExceptionRoutedEventArgs e)
+    private void OnMediaFailed(object? sender, string message)
     {
-        var message = e.ErrorException?.Message ?? "Video codec decoding failed.";
-        ShowFallback($"Media playback error: {message}");
-        PlaybackError?.Invoke(this, message);
+        var errorText = string.IsNullOrWhiteSpace(message) ? "Video codec decoding failed." : message;
+        ShowFallback($"Media playback error: {errorText}");
+        PlaybackError?.Invoke(this, errorText);
     }
 
     private void ShowFallback(string message)
