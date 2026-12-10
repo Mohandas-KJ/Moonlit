@@ -1,12 +1,14 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using Moonlit.Integration;
 using Moonlit.Models;
 using Moonlit.Services;
+using Moonlit.Themes;
 
 namespace Moonlit;
 
@@ -22,11 +24,17 @@ public partial class MainWindow : Window
     private readonly DiagnosticsService _diagnosticsService;
     private readonly StatusService _statusService;
     private readonly ICredentialService _credentialService;
+    private readonly ThemeManager _themeManager;
 
     private AppSettings _currentSettings;
     private bool _isPreviewPlaying;
     private bool _isInitializing = true;
+    private bool _isUpdatingThemeControls;
+    private bool _isAdaptiveLightDetected;
+    private string? _loadedCustomizeVideoPath;
+    private IClockThemeView? _customizeThemeView;
     private readonly DispatcherTimer _feedbackTimer;
+    private readonly DispatcherTimer _adaptiveSampleTimer;
 
     public MainWindow()
     {
@@ -34,6 +42,7 @@ public partial class MainWindow : Window
 
         _settingsService = App.SettingsService;
         _credentialService = App.CredentialService;
+        _themeManager = App.ThemeManager;
         _videoService = new VideoService();
         _startupService = new StartupService();
         _lockSessionManager = App.LockSessionManager;
@@ -51,6 +60,12 @@ public partial class MainWindow : Window
             FooterFeedbackText.Visibility = Visibility.Collapsed;
             _feedbackTimer.Stop();
         };
+
+        _adaptiveSampleTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(1200)
+        };
+        _adaptiveSampleTimer.Tick += (_, _) => SampleAdaptiveBackdropLuminance();
 
         StartupDiagnosticsTracker.RecordWindowCreated();
         Loaded += OnWindowLoaded;
@@ -122,6 +137,9 @@ public partial class MainWindow : Window
 
         // 5. Security & Unlock PIN Status
         UpdateSecurityStatus();
+
+        // 6. Customize Theme Infrastructure Initialization
+        InitializeCustomizeThemeSection();
 
         // Inform background session manager of loaded settings
         _lockSessionManager.UpdateSettings(_currentSettings);
@@ -446,6 +464,7 @@ public partial class MainWindow : Window
 
         ClockPreviewOverlay.Use24HourFormat = _currentSettings.Use24HourFormat;
         ClockPreviewOverlay.ShowSeconds = _currentSettings.ShowSeconds;
+        ApplyCustomizeThemeContext();
     }
 
     private void OnAlignmentSelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -457,6 +476,7 @@ public partial class MainWindow : Window
             var alignmentName = item.Content.ToString()?.Replace("-", "") ?? "Center";
             _currentSettings.ClockAlignment = alignmentName;
             ClockPreviewOverlay.ClockAlignment = alignmentName;
+            ApplyCustomizeThemeContext();
         }
     }
 
@@ -488,6 +508,7 @@ public partial class MainWindow : Window
         _currentSettings.DimmingOpacity = fraction;
         DimmingValueText.Text = $"{Math.Round(e.NewValue)}%";
         ClockPreviewOverlay.DimmingOpacity = fraction;
+        ApplyCustomizeThemeContext();
     }
 
     private void ApplyEnginePreferences(bool isEnabled)
@@ -573,6 +594,7 @@ public partial class MainWindow : Window
 
         // Save current preferences before testing
         SyncCurrentSettings();
+        StopCustomizeVideoPreview();
 
         // Launch in test mode: dismisses back to desktop without locking workstation
         _lockSessionManager.LaunchLockExperience(_currentSettings, lockOnDismiss: false);
@@ -588,6 +610,7 @@ public partial class MainWindow : Window
 
         // Save current preferences before locking
         SyncCurrentSettings();
+        StopCustomizeVideoPreview();
 
         // Launch in live lock mode: dismisses into genuine Windows lock screen (PIN/Hello)
         _lockSessionManager.LaunchLockExperience(_currentSettings, lockOnDismiss: true);
@@ -632,6 +655,11 @@ public partial class MainWindow : Window
         if (AlignmentComboBox.SelectedItem is ComboBoxItem item)
         {
             _currentSettings.ClockAlignment = item.Content.ToString()?.Replace("-", "") ?? "Center";
+        }
+
+        if (ThemeAppearanceComboBox.SelectedItem is ThemeAppearanceOption appearanceOption)
+        {
+            _currentSettings.ThemeAppearanceMode = appearanceOption.Mode.ToString();
         }
     }
 
@@ -725,11 +753,362 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _feedbackTimer.Stop();
+        _adaptiveSampleTimer.Stop();
         PreviewPlayer.Close();
+        StopCustomizeVideoPreview();
 
         _settingsService.LogMessage("Dashboard window closed. Moonlit remains active in background and accessible via system tray.");
         App.TrayIconService?.ShowBalloon("Moonlit", "Moonlit is active in the background. Click the tray icon anytime to reopen settings.");
 
         base.OnClosed(e);
+    }
+
+    // ==================== CUSTOMIZE TAB & THEME INFRASTRUCTURE ====================
+
+    private void InitializeCustomizeThemeSection()
+    {
+        var activeTheme = _themeManager.ResolveRenderableTheme(_currentSettings.SelectedThemeId);
+        _currentSettings.SelectedThemeId = activeTheme.Metadata.Id;
+
+        MountThemePreview(activeTheme);
+        PopulateAppearanceDropdown(activeTheme);
+        RenderThemeCards();
+
+        if (CustomizeTab.IsSelected)
+        {
+            StartCustomizeVideoPreview();
+        }
+    }
+
+    private void MountThemePreview(IClockThemeModule themeModule)
+    {
+        _customizeThemeView = themeModule.CreateView();
+        CustomizeThemeHost.Content = _customizeThemeView.VisualElement;
+        CustomizeActiveThemeBadgeText.Text = $"Theme: {themeModule.Metadata.Name}";
+        ApplyCustomizeThemeContext();
+    }
+
+    private void PopulateAppearanceDropdown(IClockThemeModule themeModule)
+    {
+        _isUpdatingThemeControls = true;
+        try
+        {
+            ThemeAppearanceComboBox.ItemsSource = themeModule.Metadata.SupportedAppearances;
+            var targetMode = ThemeRenderContext.ParseAppearanceMode(_currentSettings.ThemeAppearanceMode);
+
+            ThemeAppearanceOption? selected = null;
+            foreach (var option in themeModule.Metadata.SupportedAppearances)
+            {
+                if (option.Mode == targetMode)
+                {
+                    selected = option;
+                    break;
+                }
+            }
+
+            ThemeAppearanceComboBox.SelectedItem = selected ?? themeModule.Metadata.SupportedAppearances[0];
+            UpdateAppearanceDescriptionText();
+        }
+        finally
+        {
+            _isUpdatingThemeControls = false;
+        }
+    }
+
+    private void UpdateAppearanceDescriptionText()
+    {
+        if (ThemeAppearanceComboBox.SelectedItem is not ThemeAppearanceOption option)
+            return;
+
+        if (option.Mode == ThemeAppearanceMode.Adaptive)
+        {
+            var resolvedTone = _isAdaptiveLightDetected ? "Light" : "Dark";
+            ThemeAppearanceDescriptionText.Text = $"{option.Description} Active tone: {resolvedTone}.";
+        }
+        else
+        {
+            ThemeAppearanceDescriptionText.Text = option.Description;
+        }
+    }
+
+    private void ApplyCustomizeThemeContext()
+    {
+        if (_customizeThemeView is null)
+            return;
+
+        var context = ThemeRenderContext.FromSettings(
+            _currentSettings,
+            showDismissHint: false,
+            isLightBackdropDetected: _isAdaptiveLightDetected
+        );
+        _customizeThemeView.ApplyContext(context);
+        UpdateAppearanceDescriptionText();
+    }
+
+    private void RenderThemeCards()
+    {
+        ThemesGrid.Children.Clear();
+        var themes = _themeManager.GetAllThemes();
+        ThemeCountText.Text = $"{themes.Count} Themes";
+
+        for (int i = 0; i < themes.Count; i++)
+        {
+            var theme = themes[i];
+            bool isSelected = string.Equals(theme.Metadata.Id, _currentSettings.SelectedThemeId, StringComparison.OrdinalIgnoreCase);
+            bool isImplemented = theme.Metadata.IsImplemented;
+
+            var cardBorder = new Border
+            {
+                Background = isSelected ? new SolidColorBrush(Color.FromRgb(0x1D, 0x26, 0x3A)) : new SolidColorBrush(Color.FromRgb(0x14, 0x18, 0x21)),
+                BorderBrush = isSelected
+                    ? (Brush)FindResource("AccentBrush")
+                    : (Brush)FindResource("CardBorderBrush"),
+                BorderThickness = new Thickness(isSelected ? 1.5 : 1),
+                CornerRadius = new CornerRadius(10),
+                Padding = new Thickness(16),
+                Margin = i % 2 == 0 ? new Thickness(0, 0, 8, 10) : new Thickness(8, 0, 0, 10),
+                Cursor = Cursors.Hand,
+                Opacity = isImplemented ? 1.0 : 0.85
+            };
+
+            var stack = new StackPanel();
+
+            // Header row: Name + Status Pill
+            var headerGrid = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+            headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            var titleText = new TextBlock
+            {
+                Text = theme.Metadata.Name,
+                FontSize = 15,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = (Brush)FindResource("PrimaryTextBrush"),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            Grid.SetColumn(titleText, 0);
+            headerGrid.Children.Add(titleText);
+
+            var badgeBg = isSelected
+                ? (Brush)FindResource("ReadyBgBrush")
+                : (isImplemented ? new SolidColorBrush(Color.FromRgb(0x1E, 0x28, 0x3C)) : (Brush)FindResource("WarningBgBrush"));
+            var badgeFg = isSelected
+                ? (Brush)FindResource("ReadyBrush")
+                : (isImplemented ? (Brush)FindResource("AccentBrush") : (Brush)FindResource("WarningBrush"));
+
+            var badgeBorder = new Border
+            {
+                Background = badgeBg,
+                BorderBrush = badgeFg,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(10),
+                Padding = new Thickness(9, 2, 9, 2),
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock
+                {
+                    Text = isSelected ? "Active" : theme.Metadata.StatusBadge,
+                    FontSize = 11,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = badgeFg
+                }
+            };
+            Grid.SetColumn(badgeBorder, 1);
+            headerGrid.Children.Add(badgeBorder);
+            stack.Children.Add(headerGrid);
+
+            stack.Children.Add(new TextBlock
+            {
+                Text = $"by {theme.Metadata.Author}  •  v{theme.Metadata.Version}",
+                FontSize = 11,
+                Foreground = (Brush)FindResource("MutedTextBrush"),
+                Margin = new Thickness(0, 0, 0, 6)
+            });
+
+            stack.Children.Add(new TextBlock
+            {
+                Text = theme.Metadata.Description,
+                FontSize = 12,
+                Foreground = (Brush)FindResource("SecondaryTextBrush"),
+                TextWrapping = TextWrapping.Wrap,
+                MinHeight = 34
+            });
+
+            cardBorder.Child = stack;
+            cardBorder.MouseLeftButtonUp += (_, _) => OnThemeCardClicked(theme);
+            ThemesGrid.Children.Add(cardBorder);
+        }
+    }
+
+    private void OnThemeCardClicked(IClockThemeModule theme)
+    {
+        if (!theme.Metadata.IsImplemented)
+        {
+            ThemeSelectionNoticeText.Text = $"'{theme.Metadata.Name}' is registered and queued for implementation next. Keep using 'Default' to test theme switching and adaptive contrast.";
+            ThemeSelectionNoticeText.Visibility = Visibility.Visible;
+            return;
+        }
+
+        ThemeSelectionNoticeText.Visibility = Visibility.Collapsed;
+        if (string.Equals(_currentSettings.SelectedThemeId, theme.Metadata.Id, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        _currentSettings.SelectedThemeId = theme.Metadata.Id;
+        MountThemePreview(theme);
+        PopulateAppearanceDropdown(theme);
+        RenderThemeCards();
+        _lockSessionManager.UpdateSettings(_currentSettings);
+        ShowTemporaryFeedback($"Selected theme: {theme.Metadata.Name}");
+    }
+
+    private void OnThemeAppearanceSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || _isUpdatingThemeControls)
+            return;
+
+        if (ThemeAppearanceComboBox.SelectedItem is ThemeAppearanceOption option)
+        {
+            _currentSettings.ThemeAppearanceMode = option.Mode.ToString();
+            if (option.Mode == ThemeAppearanceMode.Adaptive)
+            {
+                SampleAdaptiveBackdropLuminance();
+                if (CustomizeTab.IsSelected)
+                {
+                    _adaptiveSampleTimer.Start();
+                }
+            }
+            else
+            {
+                _adaptiveSampleTimer.Stop();
+            }
+
+            ApplyCustomizeThemeContext();
+            _lockSessionManager.UpdateSettings(_currentSettings);
+        }
+    }
+
+    private void OnMainTabSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!ReferenceEquals(e.OriginalSource, MainTabControl))
+            return;
+
+        if (CustomizeTab.IsSelected)
+        {
+            if (_isPreviewPlaying)
+            {
+                PausePlayback();
+            }
+            StartCustomizeVideoPreview();
+        }
+        else
+        {
+            StopCustomizeVideoPreview();
+        }
+    }
+
+    private void StartCustomizeVideoPreview()
+    {
+        var videoPath = _currentSettings.VideoPath;
+        var hasValidVideo = !string.IsNullOrWhiteSpace(videoPath) && _videoService.ValidateVideoFile(videoPath).IsValid;
+
+        if (hasValidVideo && videoPath != null)
+        {
+            CustomizeNoVideoBadge.Visibility = Visibility.Collapsed;
+            CustomizePreviewPlayer.Visibility = Visibility.Visible;
+
+            if (!string.Equals(_loadedCustomizeVideoPath, videoPath, StringComparison.OrdinalIgnoreCase))
+            {
+                _loadedCustomizeVideoPath = videoPath;
+                CustomizePreviewPlayer.Source = new Uri(videoPath, UriKind.Absolute);
+            }
+
+            CustomizePreviewPlayer.IsMuted = true;
+            CustomizePreviewPlayer.Position = TimeSpan.Zero;
+            CustomizePreviewPlayer.Play();
+        }
+        else
+        {
+            _loadedCustomizeVideoPath = null;
+            CustomizePreviewPlayer.Stop();
+            CustomizePreviewPlayer.Source = null;
+            CustomizePreviewPlayer.Visibility = Visibility.Collapsed;
+            CustomizeNoVideoBadge.Visibility = Visibility.Visible;
+        }
+
+        if (ThemeRenderContext.ParseAppearanceMode(_currentSettings.ThemeAppearanceMode) == ThemeAppearanceMode.Adaptive)
+        {
+            SampleAdaptiveBackdropLuminance();
+            _adaptiveSampleTimer.Start();
+        }
+        else
+        {
+            _adaptiveSampleTimer.Stop();
+        }
+    }
+
+    private void StopCustomizeVideoPreview()
+    {
+        _adaptiveSampleTimer.Stop();
+        try
+        {
+            CustomizePreviewPlayer.Stop();
+            CustomizePreviewPlayer.Close();
+            _loadedCustomizeVideoPath = null;
+        }
+        catch
+        {
+            // Safe cleanup if media element is not open
+        }
+    }
+
+    private void SampleAdaptiveBackdropLuminance()
+    {
+        if (ThemeRenderContext.ParseAppearanceMode(_currentSettings.ThemeAppearanceMode) != ThemeAppearanceMode.Adaptive)
+            return;
+
+        bool isLight = false;
+        if (CustomizePreviewPlayer.Visibility == Visibility.Visible && CustomizePreviewPlayer.NaturalVideoWidth > 0)
+        {
+            isLight = AdaptiveBackdropAnalyzer.IsVisualPredominantlyLight(
+                CustomizePreviewPlayer,
+                CustomizePreviewPlayer.ActualWidth,
+                CustomizePreviewPlayer.ActualHeight
+            );
+        }
+
+        if (_isAdaptiveLightDetected != isLight)
+        {
+            _isAdaptiveLightDetected = isLight;
+            ApplyCustomizeThemeContext();
+        }
+        else
+        {
+            UpdateAppearanceDescriptionText();
+        }
+    }
+
+    private void OnCustomizePreviewMediaOpened(object sender, RoutedEventArgs e)
+    {
+        CustomizePreviewPlayer.IsMuted = true;
+        if (ThemeRenderContext.ParseAppearanceMode(_currentSettings.ThemeAppearanceMode) == ThemeAppearanceMode.Adaptive)
+        {
+            SampleAdaptiveBackdropLuminance();
+        }
+    }
+
+    private void OnCustomizePreviewMediaEnded(object sender, RoutedEventArgs e)
+    {
+        // Repeated continuous playback with no pause while Customize tab is active
+        if (CustomizeTab.IsSelected)
+        {
+            CustomizePreviewPlayer.Position = TimeSpan.Zero;
+            CustomizePreviewPlayer.Play();
+        }
+    }
+
+    private void OnCustomizePreviewMediaFailed(object sender, ExceptionRoutedEventArgs e)
+    {
+        _settingsService.LogMessage($"Customize preview media failed: {e.ErrorException?.Message}");
+        CustomizePreviewPlayer.Visibility = Visibility.Collapsed;
+        CustomizeNoVideoBadge.Visibility = Visibility.Visible;
     }
 }

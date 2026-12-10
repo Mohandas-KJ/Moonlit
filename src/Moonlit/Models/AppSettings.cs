@@ -89,6 +89,18 @@ public sealed class AppSettings
     public bool UseMoonlitPinScreen { get; set; } = true;
 
     /// <summary>
+    /// Identifier of the selected lock-screen theme module (defaults to "default").
+    /// </summary>
+    [JsonPropertyName("selectedThemeId")]
+    public string SelectedThemeId { get; set; } = "default";
+
+    /// <summary>
+    /// Appearance mode for the selected theme ("Adaptive", "Dark", or "Light").
+    /// </summary>
+    [JsonPropertyName("themeAppearanceMode")]
+    public string ThemeAppearanceMode { get; set; } = "Adaptive";
+
+    /// <summary>
     /// Timestamp of when settings were last saved.
     /// </summary>
     [JsonPropertyName("lastSaved")]
@@ -108,6 +120,8 @@ public sealed class AppSettings
         InterceptWinL = InterceptWinL,
         JumpToPasswordPrompt = JumpToPasswordPrompt,
         UseMoonlitPinScreen = UseMoonlitPinScreen,
+        SelectedThemeId = SelectedThemeId,
+        ThemeAppearanceMode = ThemeAppearanceMode,
         Use24HourFormat = Use24HourFormat,
         ShowSeconds = ShowSeconds,
         ClockAlignment = ClockAlignment,

@@ -9,6 +9,7 @@ using System.Windows.Threading;
 using Moonlit.Integration;
 using Moonlit.Models;
 using Moonlit.Services;
+using Moonlit.Themes;
 
 namespace Moonlit.Views;
 
@@ -27,6 +28,10 @@ public partial class LockExperienceWindow : Window
     }
 
     private readonly ICredentialService _credentialService;
+    private readonly ThemeManager _themeManager;
+    private IClockThemeView? _activeThemeView;
+    private AppSettings? _activeSettings;
+    private bool _isAdaptiveLightDetected;
     private bool _isDismissing;
     private bool _lockOnDismiss;
     private bool _jumpToPasswordPrompt = true;
@@ -36,6 +41,7 @@ public partial class LockExperienceWindow : Window
     private LockViewState _currentState = LockViewState.ClockScreen;
     private readonly DispatcherTimer _inactivityTimer;
     private readonly DispatcherTimer _focusGuardTimer;
+    private readonly DispatcherTimer _adaptiveToneTimer;
     private readonly System.Windows.Media.Effects.BlurEffect _videoBlurEffect = new()
     {
         Radius = 0,
@@ -43,13 +49,14 @@ public partial class LockExperienceWindow : Window
     };
 
     public LockExperienceWindow()
-        : this(App.CredentialService)
+        : this(App.CredentialService, App.ThemeManager)
     {
     }
 
-    public LockExperienceWindow(ICredentialService credentialService)
+    public LockExperienceWindow(ICredentialService credentialService, ThemeManager? themeManager = null)
     {
         _credentialService = credentialService ?? throw new ArgumentNullException(nameof(credentialService));
+        _themeManager = themeManager ?? App.ThemeManager;
         InitializeComponent();
         StartupDiagnosticsTracker.RecordWindowCreated();
 
@@ -83,6 +90,12 @@ public partial class LockExperienceWindow : Window
         _focusGuardTimer.Tick += OnFocusGuardTimerTick;
         _focusGuardTimer.Start();
 
+        _adaptiveToneTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(1500)
+        };
+        _adaptiveToneTimer.Tick += (_, _) => UpdateAdaptiveThemeTone();
+
         // Interaction listeners for clock wakeup, gestures, and activity tracking
         KeyDown += OnWindowKeyDown;
         MouseDown += OnWindowMouseDown;
@@ -96,13 +109,20 @@ public partial class LockExperienceWindow : Window
     /// </summary>
     public void ConfigureAndLaunch(AppSettings settings, bool lockOnDismiss = false)
     {
+        _activeSettings = settings;
         _lockOnDismiss = lockOnDismiss;
         _jumpToPasswordPrompt = settings.JumpToPasswordPrompt;
         _useMoonlitPinScreen = settings.UseMoonlitPinScreen;
+        _isAdaptiveLightDetected = false;
 
-        // 1. Reset views and animations
+        // 1. Resolve and mount active theme module immediately (Default preserves exact ClockOverlay design)
+        var themeModule = _themeManager.ResolveRenderableTheme(settings.SelectedThemeId);
+        _activeThemeView = themeModule.CreateView();
+        ThemeHost.Content = _activeThemeView.VisualElement;
+
+        // 2. Reset views and animations
         _currentState = LockViewState.ClockScreen;
-        ClockView.ResetClockOffset();
+        _activeThemeView.ResetClockOffset();
         _videoBlurEffect.Radius = 0;
         PinEntryContainer.Visibility = Visibility.Collapsed;
         PinEntryContainer.Opacity = 0;
@@ -111,23 +131,46 @@ public partial class LockExperienceWindow : Window
         PinErrorText.Visibility = Visibility.Collapsed;
         PinInputBox.Password = "";
 
-        // 2. Configure Clock immediately (so it ticks on frame 1)
-        ClockView.Use24HourFormat = settings.Use24HourFormat;
-        ClockView.ShowSeconds = settings.ShowSeconds;
-        ClockView.ClockAlignment = settings.ClockAlignment;
-        ClockView.DimmingOpacity = settings.DimmingOpacity;
-        ClockView.ShowDismissHint = true;
+        // 3. Configure Clock & Theme immediately (so it ticks on frame 1)
+        _activeThemeView.ApplyContext(ThemeRenderContext.FromSettings(settings, showDismissHint: true, isLightBackdropDetected: false));
 
-        // 3. DISPLAY WINDOW IMMEDIATELY! (Before video file I/O & decoder loading)
+        // 4. DISPLAY WINDOW IMMEDIATELY! (Before video file I/O & decoder loading)
         Show();
         Activate();
         Focus();
         StartupDiagnosticsTracker.RecordWindowFirstDisplayed();
 
-        // 4. Initialize Video Asynchronously without blocking the UI thread
+        // 5. Initialize Video Asynchronously without blocking the UI thread
         VideoView.LoopPlayback = settings.LoopPlayback;
         VideoView.IsMuted = settings.IsMuted;
         _ = VideoView.LoadVideoAsync(settings.VideoPath, autoPlay: true);
+
+        if (ThemeRenderContext.ParseAppearanceMode(settings.ThemeAppearanceMode) == ThemeAppearanceMode.Adaptive)
+        {
+            _adaptiveToneTimer.Start();
+        }
+        else
+        {
+            _adaptiveToneTimer.Stop();
+        }
+    }
+
+    private void UpdateAdaptiveThemeTone()
+    {
+        if (_activeSettings is null || _activeThemeView is null)
+            return;
+
+        if (ThemeRenderContext.ParseAppearanceMode(_activeSettings.ThemeAppearanceMode) != ThemeAppearanceMode.Adaptive)
+            return;
+
+        var isLight = AdaptiveBackdropAnalyzer.IsVisualPredominantlyLight(VideoView, VideoView.ActualWidth, VideoView.ActualHeight);
+        if (_isAdaptiveLightDetected != isLight)
+        {
+            _isAdaptiveLightDetected = isLight;
+            _activeThemeView.ApplyContext(
+                ThemeRenderContext.FromSettings(_activeSettings, showDismissHint: _currentState == LockViewState.ClockScreen, isLightBackdropDetected: isLight)
+            );
+        }
     }
 
     private void OnWindowKeyDown(object sender, KeyEventArgs e)
@@ -195,12 +238,12 @@ public partial class LockExperienceWindow : Window
         ResetInactivityTimer();
 
         // 1. Smoothly translate only the Clock & Date text UP (keeps dimming & vignette stationary full-screen)
-        ClockView.AnimateClockOffset(
+        _activeThemeView?.AnimateClockOffset(
             targetY: -140,
             duration: TimeSpan.FromMilliseconds(380),
             easing: new CubicEase { EasingMode = EasingMode.EaseOut }
         );
-        ClockView.AnimateHintOpacity(0, TimeSpan.FromMilliseconds(200));
+        _activeThemeView?.AnimateHintOpacity(0, TimeSpan.FromMilliseconds(200));
 
         // 2. Smoothly Blur the Video Background
         var blurAnimation = new DoubleAnimation
@@ -276,12 +319,12 @@ public partial class LockExperienceWindow : Window
         PinTranslateTransform.BeginAnimation(TranslateTransform.YProperty, pinSlideDown);
 
         // 2. Smoothly translate Clock back DOWN
-        ClockView.AnimateClockOffset(
+        _activeThemeView?.AnimateClockOffset(
             targetY: 0,
             duration: TimeSpan.FromMilliseconds(550),
             easing: new CubicEase { EasingMode = EasingMode.EaseInOut }
         );
-        ClockView.AnimateHintOpacity(1, TimeSpan.FromMilliseconds(400));
+        _activeThemeView?.AnimateHintOpacity(1, TimeSpan.FromMilliseconds(400));
 
         // 3. Smoothly Unblur the Video Background
         var unblurAnimation = new DoubleAnimation
@@ -372,6 +415,7 @@ public partial class LockExperienceWindow : Window
         _currentState = LockViewState.Unlocking;
         _inactivityTimer.Stop();
         _focusGuardTimer.Stop();
+        _adaptiveToneTimer.Stop();
 
         // Smooth fade out to reveal the desktop
         var unlockFade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(220));
@@ -440,6 +484,7 @@ public partial class LockExperienceWindow : Window
         _isAuthorizedClose = true;
         _focusGuardTimer.Stop();
         _inactivityTimer.Stop();
+        _adaptiveToneTimer.Stop();
         StopAndMutePlayback();
         Close();
     }
@@ -450,6 +495,7 @@ public partial class LockExperienceWindow : Window
         _isDismissing = true;
         _inactivityTimer.Stop();
         _focusGuardTimer.Stop();
+        _adaptiveToneTimer.Stop();
 
         // 1. Stop video playback and release media resources immediately to prevent audio bleed
         StopAndMutePlayback();
@@ -488,6 +534,7 @@ public partial class LockExperienceWindow : Window
 
         _focusGuardTimer.Stop();
         _inactivityTimer.Stop();
+        _adaptiveToneTimer.Stop();
         base.OnClosing(e);
     }
 
@@ -495,6 +542,7 @@ public partial class LockExperienceWindow : Window
     {
         _inactivityTimer.Stop();
         _focusGuardTimer.Stop();
+        _adaptiveToneTimer.Stop();
         StopAndMutePlayback();
         base.OnClosed(e);
     }

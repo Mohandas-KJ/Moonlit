@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using Moonlit.Services;
+using Moonlit.Themes;
 
 namespace Moonlit;
 
@@ -29,11 +30,13 @@ public partial class App : Application
     private static SettingsService? _settingsService;
     private static ICredentialService? _credentialService;
     private static LockSessionManager? _lockSessionManager;
+    private static ThemeManager? _themeManager;
     private static TrayIconService? _trayIconService;
 
     public static SettingsService SettingsService => _settingsService ??= new SettingsService();
     public static ICredentialService CredentialService => _credentialService ??= new CredentialService(SettingsService);
     public static LockSessionManager LockSessionManager => _lockSessionManager ??= new LockSessionManager(SettingsService);
+    public static ThemeManager ThemeManager => _themeManager ??= new ThemeManager();
     public static TrayIconService? TrayIconService => _trayIconService;
 
     protected override void OnStartup(StartupEventArgs e)

@@ -19,6 +19,8 @@ public class AppSettingsTests
         Assert.True(settings.JumpToPasswordPrompt);
         Assert.True(settings.StartOnBootAsLockScreen);
         Assert.True(settings.UseMoonlitPinScreen);
+        Assert.Equal("default", settings.SelectedThemeId);
+        Assert.Equal("Adaptive", settings.ThemeAppearanceMode);
         Assert.False(settings.Use24HourFormat);
         Assert.False(settings.ShowSeconds);
         Assert.Equal("Center", settings.ClockAlignment);
@@ -39,6 +41,8 @@ public class AppSettingsTests
             JumpToPasswordPrompt = true,
             StartOnBootAsLockScreen = true,
             UseMoonlitPinScreen = true,
+            SelectedThemeId = "central-weight",
+            ThemeAppearanceMode = "Light",
             Use24HourFormat = true,
             ShowSeconds = true,
             ClockAlignment = "BottomLeft",
@@ -58,6 +62,8 @@ public class AppSettingsTests
         Assert.Equal(original.JumpToPasswordPrompt, clone.JumpToPasswordPrompt);
         Assert.Equal(original.StartOnBootAsLockScreen, clone.StartOnBootAsLockScreen);
         Assert.Equal(original.UseMoonlitPinScreen, clone.UseMoonlitPinScreen);
+        Assert.Equal(original.SelectedThemeId, clone.SelectedThemeId);
+        Assert.Equal(original.ThemeAppearanceMode, clone.ThemeAppearanceMode);
         Assert.Equal(original.Use24HourFormat, clone.Use24HourFormat);
         Assert.Equal(original.ShowSeconds, clone.ShowSeconds);
         Assert.Equal(original.ClockAlignment, clone.ClockAlignment);
@@ -79,6 +85,8 @@ public class AppSettingsTests
             JumpToPasswordPrompt = true,
             StartOnBootAsLockScreen = true,
             UseMoonlitPinScreen = true,
+            SelectedThemeId = "default",
+            ThemeAppearanceMode = "Dark",
             Use24HourFormat = true,
             ShowSeconds = false,
             ClockAlignment = "TopLeft",
@@ -99,5 +107,7 @@ public class AppSettingsTests
         Assert.False(deserialized.InterceptWinL);
         Assert.True(deserialized.JumpToPasswordPrompt);
         Assert.True(deserialized.StartOnBootAsLockScreen);
+        Assert.Equal("default", deserialized.SelectedThemeId);
+        Assert.Equal("Dark", deserialized.ThemeAppearanceMode);
     }
 }

@@ -12,7 +12,7 @@
                 VerticalAlignment="Stretch" />
 
         <!-- Subtle Top & Bottom Cinematic Vignette -->
-        <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Opacity="0.45" IsHitTestVisible="False">
+        <Border x:Name="VignetteLayer" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Opacity="0.45" IsHitTestVisible="False">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
                     <GradientStop Color="#CC000000" Offset="0.0" />
@@ -98,8 +98,9 @@
                 HorizontalAlignment="Center"
                 Margin="0,0,0,36">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <TextBlock Text="✦ " Foreground="#8AB4FF" FontSize="13" VerticalAlignment="Center" />
-                <TextBlock Text="Press any key or click to sign in"
+                <TextBlock x:Name="DismissHintStarText" Text="✦ " Foreground="#8AB4FF" FontSize="13" VerticalAlignment="Center" />
+                <TextBlock x:Name="DismissHintLabelText"
+                           Text="Press any key or click to sign in"
                            FontSize="14"
                            FontWeight="Medium"
                            Foreground="#CBD5E1"

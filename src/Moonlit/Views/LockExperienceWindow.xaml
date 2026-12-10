@@ -17,8 +17,8 @@
             <views:VideoBackground x:Name="VideoView" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
         </Grid>
 
-        <!-- Layer 2: Live Clock & Date Overlay with Stationary Full-Screen Dimming & Vignette -->
-        <views:ClockOverlay x:Name="ClockView" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+        <!-- Layer 2: Modular Theme Overlay (Clock, Date, Dimming & Vignette) -->
+        <ContentControl x:Name="ThemeHost" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
 
         <!-- Layer 3: Interactive Moonlit PIN Sign-in Container -->
         <Grid x:Name="PinEntryContainer"
